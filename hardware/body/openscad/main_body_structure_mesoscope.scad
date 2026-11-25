@@ -617,66 +617,86 @@ module mesoscope_walls_and_z_casing(params){
 }
 
 
-// Captive M3 nut traps for the two Z-motor mounting screws.
+// ---------------------------------------------------------------------------
+// TURNTABLE/RAIL MOUNT — flat stand-mount plate on the Z-motor face
 //
-// The stock upstream motor_lugs (reached via complete_z_actuator ->
-// z_actuator_housing -> screw_seat(include_motor_lugs, lug_angle=180)) only cut an
-// m4_selftap_hole at each motor screw: a trylinder(r=1.3, flat=1.73) with an outer
-// radius of ~2.3 mm (triangular cross-section). The genuine downloaded original
-// body instead carries a captive M3 nut at each motor screw so the stepper can be
-// bolted on with nuts rather than self-tapping into plastic.
+// Re-design (2026-11-25): in the tilted pose the microscope rests on its
+// Z-motor face, so the stand/turntable platform bolts to THAT face, not to the
+// four XY-side base lugs any more. Instead of the earlier narrow outboard ears
+// we add a single flat mounting PLATE, coplanar with the motor-flange plane,
+// carrying four M3 captive-nut holes in a compact rectangular pattern AROUND
+// the central 28BYJ-48 motor. The motor's gear/shaft clearance is kept open so
+// the focus stepper still mounts on its stock self-tap lugs; the turntable
+// platform is drilled to the plate's pattern (we own that part, so the pattern
+// is chosen to fit the motor face rather than the 124 mm base footprint, which
+// does not fit here).
 //
-// We reproduce the exact motor_lugs placement chain so each trap lands coaxial with
-// its screw hole (motor_screw_pos):
-//   translate_y(z_nut_y) -> rotate(180) -> rotate_x(-z_actuator_tilt)
-//                        -> rotate(180) -> reflect_x -> translate(motor_screw_pos)
-// At that local frame (screw axis = +z) we cut:
-//   * the captive M3 nut pocket (m3_nut_trap_with_shaft), shifted down by -9 so the
-//     hex seats inside the lug material and the slot opens toward the outer face;
-//   * the M3 screw clearance it carries, actuator_shaft_radius()=1.725 -> Ø3.45,
-//     the correct through-hole for an M3 screw.
-// The upstream motor_lugs already cut a self-tap trylinder (Ø4.6) at each screw,
-// which is WIDER than the M3 clearance; on its own it would leave soft triangular
-// lobes around the hole (the defect that got the first attempt, 5d4f0b1, reverted).
-// We therefore first plug that trylinder solid (z_motor_lug_plugs) and then re-cut
-// the clean Ø3.45 clearance, rather than widening the hole to swallow the trylinder.
-module z_motor_cover_nut_traps(params){
-    h = key_lookup("actuator_h", params) + z_actuator_travel(params);
+// Placement frame is the motor-lug frame WITHOUT reflect_x — the plate is a
+// single centred object and its four holes are placed explicitly at +/-x,+/-y:
+//   translate_y(z_nut_y) -> rotate(180) -> rotate_x(-z_actuator_tilt) -> rotate(180)
+// The plate occupies the same z-band as the motor lugs [sp.z - motor_lug_h, sp.z]
+// so its outer face is flush with the motor-flange plane and it fuses solidly to
+// the lug/casing material (it can never float).
+
+function mount_plate_dx()            = 26;    // half-pitch of the hole pattern, local x
+function mount_plate_dy()            = 22;    // half-pitch of the hole pattern, local y
+function mount_plate_boss_r()        = 5;     // corner boss radius (M3 nut + wall)
+function mount_plate_motor_clear_r() = 20;    // central clearance: motor gear + screw holes
+
+module z_motor_mount_plane(params){
+    // The motor-lug placement frame without reflect_x (single centred plate).
     translate_y(z_nut_y(params)){
-        rotate(180){                             // screw_seat wraps motor_lugs in rotate(180)
-            rotate_x(-z_actuator_tilt(params)){  // motor_lugs tilt = -screw_seat tilt
-                rotate(180){                     // motor_lugs angle = lug_angle = 180
-                    reflect_x(){                 // both motor screws
-                        translate(motor_screw_pos(h)){
-                            translate_z(-9){     // seat the hex inside the lug
-                                m3_nut_trap_with_shaft(slot_angle=90, tilt=0);
-                            }
-                        }
-                    }
+        rotate(180){
+            rotate_x(-z_actuator_tilt(params)){
+                rotate(180){
+                    children();
                 }
             }
         }
     }
 }
 
-// Solid plugs that refill the upstream Ø4.6 self-tap trylinder at each motor screw
-// so the subsequent M3 clearance re-cut leaves a clean round hole (no triangular
-// lobes). r=2.6 fully covers the trylinder (outer r~2.3) and stays inside the lug
-// boss (r=4); z in [-11,0] spans the lug thickness (motor_lug_h) and sits flush
-// with the outer face, so nothing protrudes.
-module z_motor_lug_plugs(params){
+module z_motor_face_mount_plate_positions(sp){
+    // four corner positions, centred on the motor axis (x=0, y=sp.y).
+    for (sx = [1, -1]){
+        for (sy = [1, -1]){
+            translate([sx*mount_plate_dx(), sp.y + sy*mount_plate_dy(), 0]){
+                children();
+            }
+        }
+    }
+}
+
+module z_motor_face_mount_plate_solid(params){
     h = key_lookup("actuator_h", params) + z_actuator_travel(params);
-    translate_y(z_nut_y(params)){
-        rotate(180){
-            rotate_x(-z_actuator_tilt(params)){
-                rotate(180){
-                    reflect_x(){
-                        translate(motor_screw_pos(h)){
-                            translate_z(-motor_lug_h()){
-                                cylinder(r=2.6, h=motor_lug_h(), $fn=32);
-                            }
-                        }
-                    }
+    sp = motor_screw_pos(h);
+    z0 = sp.z - motor_lug_h();   // bottom of the lug z-band
+    z_motor_mount_plane(params){
+        difference(){
+            // rounded-rectangle flange = hull of the four corner bosses
+            hull(){
+                z_motor_face_mount_plate_positions(sp){
+                    translate_z(z0){ cylinder(r=mount_plate_boss_r(), h=motor_lug_h(), $fn=32); }
+                }
+            }
+            // keep the central motor gear/shaft + self-tap screw region open
+            translate([0, sp.y, z0 - 1]){
+                cylinder(r=mount_plate_motor_clear_r(), h=motor_lug_h() + 2, $fn=48);
+            }
+        }
+    }
+}
+
+module z_motor_face_mount_plate_holes(params){
+    h = key_lookup("actuator_h", params) + z_actuator_travel(params);
+    sp = motor_screw_pos(h);
+    z_motor_mount_plane(params){
+        z_motor_face_mount_plate_positions(sp){
+            translate_z(sp.z){
+                // captive M3 pocket + Oe3.45 clearance, seated 9 mm into the plate
+                // so the hex opens toward the outer (platform) face
+                translate_z(-9){
+                    m3_nut_trap_with_shaft(slot_angle=90, tilt=0);
                 }
             }
         }
@@ -685,9 +705,10 @@ module z_motor_lug_plugs(params){
 
 module main_body(params, version_string){
     // Mesoscope main body: Z focus actuator + casing only, no XY stage.
-    // The captive-nut pockets for the Z-motor mounting screws are cut from the
-    // WHOLE assembled body: cutting them only from complete_z_actuator would let
-    // the z-casing walls (unioned afterwards) fill them back in.
+    // The Z-motor mounting screws use the stock upstream self-tap lugs (the
+    // captive-nut plugs/traps were dropped in the 2026-11-25 re-design). The flat
+    // stand-mount plate on the Z-motor face is unioned last and its four M3
+    // captive-nut holes are cut from the WHOLE assembled body.
     difference(){
         union(){
             difference(){
@@ -703,9 +724,9 @@ module main_body(params, version_string){
                 body_logos(params, version_string);
             }
 
-            // Plug the wide self-tap trylinders before re-cutting the M3 clearance.
-            z_motor_lug_plugs(params);
+            // Flat stand-mount plate on the Z-motor face (re-design 2026-11-25).
+            z_motor_face_mount_plate_solid(params);
         }
-        z_motor_cover_nut_traps(params);
+        z_motor_face_mount_plate_holes(params);
     }
 }

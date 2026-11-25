@@ -38,6 +38,7 @@ cp "${STAND_DIR}/electronics_drawer_mesoscope.scad"   "${UPSTREAM_DIR}/openscad/
 # scene files
 cp "${SCRIPT_DIR}/openscad/exploded_view.scad"   "${UPSTREAM_DIR}/rendering/exploded_view_mesoscope.scad"
 cp "${SCRIPT_DIR}/openscad/exploded_rail.scad"   "${UPSTREAM_DIR}/rendering/exploded_rail_mesoscope.scad"
+cp "${SCRIPT_DIR}/openscad/exploded_turntable.scad" "${UPSTREAM_DIR}/rendering/exploded_turntable_mesoscope.scad"
 cp "${SCRIPT_DIR}/openscad/exploded_drawer.scad" "${UPSTREAM_DIR}/rendering/exploded_drawer_mesoscope.scad"
 
 render_png() {   # scene explode output camera [extra_define]
@@ -72,6 +73,12 @@ render_png exploded_drawer_mesoscope.scad 0            "${OUT_DIR}/exploded_draw
 
 if [ "${1:-}" = "rail" ]; then
     render_png exploded_rail_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_rail.png" "0,0,0,60,0,25,1600"
+fi
+
+if [ "${1:-}" = "turntable" ] || [ "${1:-}" = "all" ]; then
+    TT_CAM="0,0,0,60,0,25,1700"
+    render_png exploded_turntable_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_turntable.png"          "${TT_CAM}"
+    render_png exploded_turntable_mesoscope.scad 0            "${OUT_DIR}/exploded_turntable_assembled.png" "${TT_CAM/1700/1200}"
 fi
 
 echo "=== done: ${OUT_DIR}/exploded_view*.png ==="

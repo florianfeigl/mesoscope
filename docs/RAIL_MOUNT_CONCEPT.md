@@ -521,3 +521,101 @@ Thesis: captured in §4.3 (optical), §6 illumination driver, and the appendix B
 5. **Parts check/order for the X axis:** NEMA17 Tr8×2 linear stepper
    (≤1.5 A, spindle = scan + 60 mm), 2040 V-Slot, MGN12 rail + carriage,
    12–24 V supply. TMC2209 stepsticks already on hand.
+
+---
+
+## 9. Re-design 2026-11-24 — Karussell (central turntable) + motor-face mount
+
+Two linked decisions supersede parts of §3–§4. The **tilted-on-the-Z-motor-face
+posture is unchanged** (optical axis horizontal, microscope resting on the motor
+face); only the **scan motion** and the **microscope↔carrier interface** change.
+
+### 9.1 Scan motion: linear X-rail → central turntable (Drehteller)
+
+Decided with the user (2026-11-24): the chip holder becomes a **carousel**. The
+bioreactors sit on a **fixed outer ring**, facing inward; the **mesoscope sits at
+the centre and rotates about a vertical yaw axis**, so its horizontal optical
+axis sweeps **radially** from station to station. This is the **rotary analogue
+of the linear rail** — "only the microscope moves; the reactors stand still"
+(§3) still holds; the step-and-image logic is identical, with angular stations
+at `360° / n_reactors` instead of a linear pitch.
+
+Consequences / what changes vs. §4:
+- The **MGN12 rail + 2040 beam + T8 leadscrew** scan axis (§4) is **superseded**
+  for the scan motion by a **rotary bearing + a central stepper** (slewing-ring /
+  turntable). The drive still wants self-locking + repeatable-enough-for-optical
+  final framing (same rationale as §4).
+- The **shared Grundplatte** (§3) becomes a **central hub (rotary axis) + the
+  fixed outer reactor ring**; the optical-axis-to-sample distance is now fixed by
+  the **ring radius** instead of the rail-to-bridge offset.
+- **Working distance** = ring radius − (microscope front envelope). Everything
+  that §-level analysis fixed at `window_y = 75` becomes a **radius** to re-derive.
+- New open points: ring radius, angular pitch, rotary drive choice, and
+  **cabling across the rotating joint** (slip ring vs. a twist-limited service
+  loop with a return-to-home). The reactor **bridge/hochkant** retention (§6)
+  carries over — now curved along the ring instead of a straight traverse.
+
+**Schematic massing draft:** `hardware/mount/openscad/turntable_mount_mesoscope.scad`
+(standalone, parametric — central hub/slewing bearing, rotating platform carrying
+the real tilted mesoscope, a FIXED annular reactor bridge on legs with the chips
+hanging hochkant facing inward, and a translucent **swept-envelope cylinder** that
+makes the collision constraint visible). Previews: `turntable_mount_preview.png`
+(3/4) and `turntable_mount_top.png` (plan, full ring). Companion to the linear
+`rail_mount_mesoscope.scad`.
+
+**Measured feasibility (from `complete_microscope_rms.stl`):** the body is
+±70..85 mm wide over almost its whole length and narrows to ±8.5 mm only in the
+last 7 mm (the objective nose). So the limiting radius when it rotates in place is
+the **wide front body corner at model (67.9, 137.1) → 153.1 mm** (pivot_y = 0),
+**not** the objective tip (146.65). Therefore:
+
+| pivot_y | R_tip | swept radius | R_window (tip+10) | body-corner clearance |
+|---|---|---|---|---|
+| 0  | 146.7 | 153.1 | 156.7 | **+3.6 mm** |
+| 10 | 136.7 | 144.2 | 146.7 | +2.5 mm |
+| 20 | 126.7 | 135.4 | 136.7 | +1.3 mm |
+| 30 | 116.7 | 126.9 | 126.7 | **−0.2 mm (collide)** |
+
+Consequences baked into the draft: the yaw axis must sit **near the body back**
+(`pivot_y ≲ 20`) or the body sweeps wider than the ring; the microscope is thus
+**cantilevered** off the axis → a **counterweight** on the −radial side is
+required (massed in, parametric). Corner clearance is governed by `travel_gap`
+minus the 6.4 mm corner-over-tip overhang — raise `travel_gap` for more margin.
+
+### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
+
+In the tilted pose the microscope rests on its **Z-motor face**, so the
+stand/carrier must bolt to **that** face, not to the four XY-side base lugs. The
+only pre-existing M3 features there are the **two Z-motor mounting screws**
+(`motor_screw_pos`, **35 mm** separation) — too narrow a base for the transverse
+gravity moment, and already occupied by the stepper.
+
+**Implemented** (`hardware/body/openscad/main_body_structure_mesoscope.scad`,
+`build_body.sh mesoscope`): two **outboard M3 captive-nut ears**, one beyond each
+motor screw, widening the bolt base to **60 mm** (`mount_ear_x = 30`). Each ear is
+`hull()`ed onto the existing motor-lug boss so it **cannot float** (the defect
+that reverted the first motor-nut attempt, `5d4f0b1`); it shares the lug's
+z-band and the motor-screw-face plane, so a flat carrier bracket seats **coplanar
+with the stepper flange** and its screws run parallel to the motor screws. Same
+captive-M3 pocket + Ø3.45 clearance as the proven motor-screw traps. Placement
+frame is identical to `z_motor_cover_nut_traps` (the `motor_lugs` chain), so the
+ears are registered to the real motor-screw geometry. Verified: single connected
+manifold (CGAL Volumes: 2), ears outboard with open nut traps, clear of the
+28BYJ-48 can and the cable housings.
+
+This interface is **kinematics-agnostic** — the same 60 mm M3 pattern carries the
+microscope whether the carrier is the linear carriage (§4) or the turntable hub
+(§9.1).
+
+### Handoff addition (2026-11-24)
+- [x] Motor-face M3 mount ears (`z_motor_face_mount_ears_*`), 60 mm base — done.
+- [x] Turntable massing draft: `turntable_mount_mesoscope.scad` — central hub,
+      fixed annular reactor bridge, swept-envelope collision check, counterweight.
+      Working distance re-derived as a ring radius (R_window ≈ 156.7 at pivot_y 0).
+- [ ] Confirm the **real CoG** in the tilted pose → size the counterweight and
+      pick `pivot_y` (feasible band 0..~20; trades reach vs. ring radius).
+- [ ] Rotary drive choice (slewing ring + stepper/worm) sized for the cantilever
+      moment; self-locking preferred (hold station without current).
+- [ ] Cabling across the rotating joint: slip ring vs. twist-limited service loop
+      with return-to-home (bore `hub_bore_r` already provided for routing).
+- [ ] Confirm angular pitch / `n_reactors` against the real chip + tube spacing.
