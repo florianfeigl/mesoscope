@@ -30,10 +30,11 @@
 //       but the ring is now SYMMETRIC (every station usable, no service gap)
 //       and the holder is central and plug-and-play.
 //
-// The illumination (LED) still rides on the rotating mesoscope head and
-// reaches around to the OUTER face of each chip FROM BELOW for
-// trans-illumination (light outside -> through the 16 mm chip -> objective
-// inside). Nothing supports the ring from outside, so that orbit stays free.
+// The illumination is the STOCK OpenFlexure condenser, clipped into the body's
+// own illumination dovetail; tilted 90 deg it rides on the rotating head and
+// its tip reaches the OUTER face of the chip in view for trans-illumination
+// (light outside -> through the 16 mm chip -> objective inside). Nothing
+// supports the ring from outside, so that orbit stays free.
 //
 // This is a MASSING model (blocks/cylinders), NOT print-ready geometry.
 // Companion to rail_mount_mesoscope.scad; see docs/RAIL_MOUNT_CONCEPT.md §9.
@@ -66,6 +67,16 @@
 //    side is required (massed in, parametric).
 //  * Nearest body material stands ~32 mm off the yaw axis (native Z=0 face ->
 //    world y = 32), so the central column (r = 22) still fits.
+
+// Upstream OpenFlexure libraries (resolved from the gitignored hq_camera clone,
+// same clone the build scripts use). They supply the STOCK illumination module:
+// illumination_dovetail()/condenser()/condenser_lid() (illumination.scad),
+// default_params() (microscope_parameters.scad), condenser_pos()/condenser_z()
+// (librender/assembly_parameters.scad) and place_part() (librender/render_utils.scad).
+use <../../../sources/openflexure-microscope/openscad/libs/microscope_parameters.scad>
+use <../../../sources/openflexure-microscope/openscad/libs/illumination.scad>
+use <../../../sources/openflexure-microscope/rendering/librender/assembly_parameters.scad>
+use <../../../sources/openflexure-microscope/rendering/librender/render_utils.scad>
 
 $fn = 64;
 
@@ -160,14 +171,13 @@ spoke_h     = 10;                       // spoke bar thickness (vertical)
 // Befestigungsebene adapter (turntable_mount_plate_mesoscope.stl), single-
 // sourced from the body's own mount modules — see build_mount_plate.sh.
 
-// Head-mounted illumination (LED) arm — rides with the microscope, reaches
-// around FROM BELOW to the OUTER face of the chip in view (trans-illum.).
-led_enable  = true;
-led_low_z   = hub_top + 8;              // low horizontal run height (under the chips)
-led_in_r    = hub_bore_r + 18;          // inner start radius of the low run
-led_out_r   = R_window + reactor_t + 6; // outer radius of the riser (behind the chip)
-led_arm_w   = 16;                       // arm cross-section
-led_head    = [window_w+6, 8, window_h+6]; // collimator block facing inward
+// Head-mounted illumination: the STOCK OpenFlexure condenser module, clipped
+// straight into the body's own female illumination dovetail (NO custom arm). It
+// rides with the rotating head; tilted 90 deg its tip reaches ~20.85 mm past the
+// objective tip, so the beam runs condenser -> through the 16 mm chip -> working
+// gap -> objective (light on the chip's OUTER face, objective on the INNER
+// face). Same stock stack as body_illumination() in the exploded scenes.
+body_params = default_params();
 
 // Counterweight (balances the cantilevered microscope); on the -radial side.
 cw_enable = true;
@@ -276,24 +286,19 @@ module optical_axis_line(theta) {
     translate([0, R_tip, oa_z]) rotate([-90,0,0]) cylinder(h = travel_gap + reactor_t + 10, d = 1.2);
 }
 
-// --- illumination arm on the rotating head: low run -> outer riser -> head
-module illumination_arm(theta) {
-    if (led_enable)
-    rotate([0,0,theta])
-    color([0.95,0.85,0.2,0.95]) {
-        // low horizontal run (under the chips, from near centre outward)
-        translate([-led_arm_w/2, led_in_r, led_low_z - led_arm_w/2])
-            cube([led_arm_w, led_out_r - led_in_r, led_arm_w]);
-        // outer vertical riser up to the optical axis
-        translate([-led_arm_w/2, led_out_r - led_arm_w, led_low_z - led_arm_w/2])
-            cube([led_arm_w, led_arm_w, oa_z - led_low_z + led_arm_w/2]);
-        // collimator head, facing inward at the chip's outer face
-        translate([-led_head[0]/2, R_window + reactor_t, oa_z - led_head[2]/2])
-            cube([led_head[0], led_out_r - (R_window + reactor_t), led_head[2]]);
-        // light cone hint toward the window
-        color([1.0,0.95,0.5,0.25])
-        translate([0, R_window + reactor_t, oa_z]) rotate([90,0,0])
-            cylinder(h = reactor_t, r1 = window_w/2, r2 = window_w/2.5);
+// --- STOCK OpenFlexure illumination module on the rotating head ---
+// The body's own female illumination dovetail + the STOCK condenser + lid at
+// their stock in-body placement (condenser_pos()), inside the SAME body tilt
+// transform (translate([0,-pivot_y,oa_z]) rotate([-90,0,0])), so they track the
+// body pose BY CONSTRUCTION and bracket the chip. No custom collimator arm.
+module body_illumination(theta) {
+    rotate([0, 0, theta])
+    translate([0, -pivot_y, oa_z]) rotate([-90, 0, 0]) {
+        color([0.75, 0.75, 0.78]) illumination_dovetail(body_params, h = 40);
+        place_part(condenser_pos()) {
+            color([0.30, 0.55, 0.85, 0.95]) condenser();
+            color([0.20, 0.40, 0.65])       condenser_lid();
+        }
     }
 }
 
@@ -361,14 +366,14 @@ module counterweight(theta) {
 }
 
 // ===================== ASSEMBLY =====================
-// Rotating group (microscope + stand + counterweight + illumination arm):
+// Rotating group (microscope + stand + counterweight + stock illumination):
 base_plate();
 hub_bearing();
 turntable_platform(carousel_angle);
 microscope_stand(carousel_angle);
 microscope(carousel_angle);
 counterweight(carousel_angle);
-illumination_arm(carousel_angle);
+body_illumination(carousel_angle);
 swept_envelope();
 optical_axis_line(carousel_angle);
 
