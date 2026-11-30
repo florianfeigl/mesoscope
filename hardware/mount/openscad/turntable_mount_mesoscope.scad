@@ -226,26 +226,21 @@ module turntable_platform(theta) {
 // automatically. The exploded scene (exploded_turntable.scad) replaces the
 // C-frame + drawer slabs with the REAL stand + drawer STLs.
 module microscope_stand(theta) {
-    bw = 150; bd = 90;                       // stand / drawer footprint
-    x0 = -bw/2; y0 = -pivot_y - bd/2;
-    floor_t = 4; wall_t = 6;
     rotate([0,0,theta]) {
-        color([0.62,0.42,0.28]) {
-            // floor sitting on the turntable platform
-            translate([x0, y0, hub_top]) cube([bw, bd, floor_t]);
-            // two side walls rising to the stand top
-            for (sx = [0, 1])
-                translate([x0 + sx*(bw-wall_t), y0, hub_top])
-                    cube([wall_t, bd, stand_h]);
-        }
+        // REAL upstream microscope stand STL (foot-mount), base seated on the
+        // turntable platform top (z = hub_top), offset to the body side by
+        // -pivot_y — same placement as exploded_turntable.scad/exploded_view.scad.
+        color([0.62,0.42,0.28])
+            translate([0, -pivot_y, hub_top])
+                import("../../stl/models/microscope_stand_mesoscope.stl", convexity=6);
         // printable Befestigungsebene adapter: horizontal base on the stand top,
         // tilted §9.2 top face carrying the body, central Aussparung for the
         // protruding Z-motor. Modelled in world coords -> import as-is.
         color([0.90,0.60,0.30]) import("../../stl/models/turntable_mount_plate_mesoscope.stl", convexity=8);
-        // massed electronics drawer inside the housing: Pi 5 / AI HAT+ /
+        // massed electronics drawer inside the stand: Pi 5 / AI HAT+ /
         // Sangaboard slabs (same sizes/colours as exploded_view.scad), stacked
-        // at the real board heights above the housing floor.
-        dz = hub_top + floor_t;
+        // at the real board heights above the platform floor.
+        dz = hub_top + 4;
         translate([0, -pivot_y, dz + 5.5])  color("ForestGreen")    cube([85, 56, 1.6], center=true);
         translate([0, -pivot_y, dz + 18.4]) color("ForestGreen")    cube([65, 56, 1.6], center=true);
         translate([0, -pivot_y, dz + 34.2]) color("DarkOliveGreen") cube([65, 57, 1.6], center=true);
