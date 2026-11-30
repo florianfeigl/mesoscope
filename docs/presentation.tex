@@ -79,28 +79,33 @@
           linear rail provides the X scan instead
     \item \textbf{CVAT annotation server} (VPS, \texttt{cvat.feigl.dev}) feeding the
           NPU training pipeline
-    \item \textbf{Tilted-microscope linear-rail concept} — IDANA becomes a
-          \emph{moving imaging head} scanning a row of bioreactors
+    \item \textbf{Tilted-microscope turntable concept} — IDANA sits on a central
+          rotating carousel (Drehteller) that brings a ring of bioreactors to the
+          imaging head one station at a time
   \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------------ Current build
-\begin{frame}[t]{Current build — exploded view}
+\begin{frame}[t]{Current build — mesoscope instrument}
   \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.46\textwidth}
       \centering
-      \includegraphics[height=0.78\textheight]{../hardware/assembly/exploded_view_trim.png}
+      \includegraphics[height=0.80\textheight]{../hardware/assembly/exploded_mesoscope.png}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.54\textwidth}
       \small
-      Upright stack, pulled apart along the optical axis:
+      The tilted instrument, exploded bottom~$\to$~top:
       \begin{itemize}\footnotesize
-        \item electronics drawer (Pi~5 / AI~HAT+ / Sangaboard)
-        \item Z-focus-only main body
-        \item Z drive: gear pair + lead screw + 28BYJ-48
-        \item HQ-camera C-mount optics module
-        \item bioreactor chip + trans-illumination source
+        \item electronics drawer (Pi~5 / AI~HAT+ / Sangaboard) in the upright stand
+        \item printable Befestigungsebene adapter (tilted \S9.2 face, Z-motor Aussparung)
+        \item Z-focus-only main body, tilted 90$^\circ$ (+ optics module + objective)
+        \item \textbf{stock} OpenFlexure condenser clipped into the body's own
+              illumination dovetail
       \end{itemize}
+      \vspace{0.3em}
+      Light source and objective \textbf{bracket the 16~mm chip}: trans-illumination
+      on the outer face, objective on the inner face — same optics as the upright
+      OpenFlexure, only tilted.
     \end{column}
   \end{columns}
 \end{frame}
@@ -125,45 +130,48 @@
   \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------------ Bioreactor suspension
-\begin{frame}[t]{Bioreactor suspension (Aufh\"angung)}
+% ------------------------------------------------------------------ Turntable carousel
+\begin{frame}[t]{Rotating bioreactor carousel (Drehteller)}
   \begin{columns}[c]
-    \begin{column}{0.58\textwidth}
+    \begin{column}{0.50\textwidth}
       \centering
-      \includegraphics[height=0.78\textheight]{../hardware/assembly/exploded_rail.png}
+      \includegraphics[height=0.80\textheight]{../hardware/assembly/exploded_turntable.png}
     \end{column}
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.50\textwidth}
       \small
-      Chips hang \textbf{hochkant} from a fixed bridge:
+      Full stack, exploded along the yaw (Z) axis:
       \begin{itemize}\footnotesize
-        \item imaged \emph{through} the 16~mm chip thickness
-        \item trans-illumination from behind (+Y), objective in front ($-$Y)
-        \item fluidic tubes exit the top $\Rightarrow$ chips must hang
-        \item space \emph{below} stays free for the moving imaging head
-        \item bridge + rail share one base plate $\Rightarrow$ fixed working distance
+        \item base plate $\to$ slewing hub $\to$ rotating platform
+        \item upright stand + electronics drawer ride on the platform
+        \item Befestigungsebene adapter $\to$ tilted body + optics + condenser
+        \item fixed central column carries a raised reactor ring
+        \item \textbf{6 bioreactor chips} hang inward from the ring
       \end{itemize}
+      \vspace{0.3em}
+      The platform rotates each chip to the imaging head; the yaw axis sits
+      \emph{behind} the body so the central column clears it.
     \end{column}
   \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------------ printable bridge + towers
-\begin{frame}[t]{Printable bridge — 1 bridge + 2 towers}
+% ------------------------------------------------------------------ assembled turntable
+\begin{frame}[t]{Assembled turntable — compact footprint}
   \begin{columns}[c]
-    \begin{column}{0.60\textwidth}
+    \begin{column}{0.56\textwidth}
       \centering
-      \includegraphics[width=\textwidth]{../hardware/rails/bridge_split_exploded.png}
+      \includegraphics[height=0.80\textheight]{../hardware/mount/openscad/turntable_mount_preview.png}
     \end{column}
-    \begin{column}{0.40\textwidth}
+    \begin{column}{0.44\textwidth}
       \small
-      $N=3$ stations $\Rightarrow$ bridge $\approx$\,280~mm $<$ 300~mm bed:
+      Assembled view (massing study):
       \begin{itemize}\footnotesize
-        \item \textbf{3 printed parts}: one-piece bridge + 2 separate towers
-        \item bridge spans only the station row (no long overhang)
-        \item each bridge end bolts onto a tower top (2$\times$ M3)
-        \item slim 20~mm towers sit just outside the end chips
-        \item towers bolt to the base plate (M5); parametric in $N$ / pitch
+        \item ring radius shrunk to $R_\text{window}\!=\!107$~mm so the objective
+              reaches the chip at the stock working distance (3.35~mm)
+        \item body swept radius clears the ring with $+7.2$~mm margin
+        \item symmetric 6-station ring (no service sector)
+        \item \O5~mm culture windows face inward toward the objective
       \end{itemize}
-      \scriptsize\textcolor{mesogray}{build: \texttt{hardware/rails/openscad/build\_bridge\_split.sh}}
+      \scriptsize\textcolor{mesogray}{build: \texttt{hardware/mount/openscad/build\_mount\_plate.sh}}
     \end{column}
   \end{columns}
 \end{frame}
@@ -180,9 +188,9 @@
           take many images and stitch them (needs a small vertical lift stage)
     \item \textbf{Custom back-lighting} — one near-infrared light source, fed by an
           optical fibre, riding along on the moving head (ModLight mirror variant)
-    \item \textbf{Open mechanical details} — still to fix: spacing between
-          bioreactors, which face the Z-motor rests on, and the adapter joining the
-          carriage to the MGN12 linear rail
+    \item \textbf{Open mechanical details} — still to fix: slewing-bearing drive
+          and index repeatability of the carousel, fluidic-tube routing to the
+          rotating chips, and a test print of the tilted-body Befestigungsebene adapter
   \end{itemize}
 \end{frame}
 
