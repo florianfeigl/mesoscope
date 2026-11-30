@@ -76,9 +76,22 @@ if [ "${1:-}" = "rail" ]; then
 fi
 
 if [ "${1:-}" = "turntable" ] || [ "${1:-}" = "all" ]; then
+    # full turntable scene: front + opposite side (rot_z + 180).
     TT_CAM="0,0,0,60,0,25,1700"
-    render_png exploded_turntable_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_turntable.png"          "${TT_CAM}"
-    render_png exploded_turntable_mesoscope.scad 0            "${OUT_DIR}/exploded_turntable_assembled.png" "${TT_CAM/1700/1200}"
+    TT_BACK="0,0,0,60,0,205,1700"
+    render_png exploded_turntable_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_turntable.png"                "${TT_CAM}"
+    render_png exploded_turntable_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_turntable_back.png"           "${TT_BACK}"
+    render_png exploded_turntable_mesoscope.scad 0            "${OUT_DIR}/exploded_turntable_assembled.png"      "${TT_CAM/1700/1200}"
+    render_png exploded_turntable_mesoscope.scad 0            "${OUT_DIR}/exploded_turntable_assembled_back.png" "${TT_BACK/1700/1200}"
+    # mesoscope instrument only (upright stand + drawer -> adapter -> tilted body),
+    # turntable infrastructure dropped. Front + opposite side (rot_z + 180), both
+    # exploded and assembled.
+    MESO_CAM="0,0,0,60,0,25,900"
+    MESO_BACK="0,0,0,60,0,205,900"
+    render_png exploded_turntable_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_mesoscope.png"                "${MESO_CAM}"           "mesoscope_only=1"
+    render_png exploded_turntable_mesoscope.scad "${EXPLODE}" "${OUT_DIR}/exploded_mesoscope_back.png"           "${MESO_BACK}"          "mesoscope_only=1"
+    render_png exploded_turntable_mesoscope.scad 0            "${OUT_DIR}/exploded_mesoscope_assembled.png"      "${MESO_CAM/900/650}"   "mesoscope_only=1"
+    render_png exploded_turntable_mesoscope.scad 0            "${OUT_DIR}/exploded_mesoscope_assembled_back.png" "${MESO_BACK/900/650}"  "mesoscope_only=1"
 fi
 
 echo "=== done: ${OUT_DIR}/exploded_view*.png ==="

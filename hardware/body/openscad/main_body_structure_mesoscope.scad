@@ -378,8 +378,12 @@ module internal_xy_structure(params){
             wall_inside_xy_stage(params);
         }
         central_optics_cut_out(params);
-        // Cut-out for reflection optics
-        reflection_illuminator_cutout();
+        // Reflection-illuminator cut-out removed for the mesoscope: it images
+        // external chips with TRANS-illumination (condenser on the chip's outer
+        // face via the dovetail extension clipped into z_axis_casing's
+        // illumination dovetail), so there is no epi/reflection illuminator
+        // poking through the body. The module definition is kept below because
+        // the stand (lib_microscope_stand_mesoscope.scad) still use()s it.
     }
 }
 
@@ -571,8 +575,12 @@ module xy_only_body(params){
 //
 // The sample stage (Tisch), the four flexure legs, the X/Y actuator columns,
 // screw seats / motor lugs and the X/Y motor cable housings are removed.
-// Only the Z (focus) actuator, its casing, the inner wall + base with the
-// central optics cut-out, the outer walls and the base mounting lugs remain.
+// Also removed (2026-11-29): the reflection-illuminator cut-out (trans-
+// illumination now, via the dovetail extension) and the four XY-side base
+// mounting lugs (the body mounts on its Z-motor face via the §9.2
+// z_motor_face_mount_plate onto the turntable adapter). Only the Z (focus)
+// actuator, its casing, the inner wall + base with the central optics cut-out,
+// the outer walls and the Z-motor-face mount plate remain.
 // The upstream modules above are left untouched so the rendering scripts
 // (mount_motors, mount_optics, ...) keep working.
 // ---------------------------------------------------------------------------
@@ -607,8 +615,13 @@ module mesoscope_walls_and_z_casing(params){
                 mesoscope_actuator_stub_wall(params);
                 z_axis_casing(params, condenser_mount=true);
             }
-            //lugs to bolt the microscope down to base
-            mounting_hole_lugs(params);
+            // Base mounting lugs removed for the mesoscope: in the tilted pose
+            // the body mounts on its Z-motor face (the §9.2
+            // z_motor_face_mount_plate, unioned in main_body()) onto the
+            // turntable Befestigungsebene adapter — no part bolts to the four
+            // XY-side base lugs any more. The module definition is kept below
+            // because the stand (lib_microscope_stand_mesoscope.scad) still
+            // use()s mounting_hole_lugs().
         }
         z_axis_casing_cutouts(params);
         z_cable_housing_cutout(params);

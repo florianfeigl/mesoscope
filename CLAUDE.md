@@ -52,6 +52,7 @@ into it before rendering); `build_rack.sh` is the exception — **standalone**.
 hardware/optics/openscad/build_optics.sh [125|150|all]   # tube-lens optics module (upstream clone)
 hardware/stand/openscad/build_stand.sh                    # Pi5+AI-HAT+Sangaboard stand (upstream clone)
 hardware/body/openscad/build_body.sh [mesoscope|original|all]  # Z-focus-only body, no XY stage (upstream clone)
+hardware/mount/openscad/build_mount_plate.sh              # turntable Befestigungsebene adapter w/ Z-motor Aussparung (upstream clone)
 hardware/rails/openscad/build_rack.sh [N]                 # RAILS parametric bioreactor rack (STANDALONE, default N=3)
 ```
 Clone the upstream with:

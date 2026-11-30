@@ -302,14 +302,31 @@ retention approach. This rack therefore still needs updating to the
 hanging-bridge geometry — but the parametric `build_rack.sh` stays the tooling
 entry point (and is documented as standalone in `CLAUDE.md`).
 
-### 6.2 Illumination — custom trans-illumination source ("Halterung unten")
+### 6.2 Illumination — stock condenser brackets the chip ("Halterung unten")
 
-The stock OpenFlexure illumination arm (dovetail + condenser) is **removed from
-the model** (§3, title block): the 16 mm chip leaves only ~1.5 mm under the stock
-condenser, and light must come **from behind the chip row (+Y side)** for
-trans-illumination through the 16 mm thickness → objective on −Y. A **custom
-light source** on the +Y side is therefore an accepted follow-up part, not yet
-designed.
+The **stock OpenFlexure illumination arm** (dovetail + condenser) is **kept
+unchanged** and clipped straight into the body's own female illumination groove —
+no custom part. The mechanics are identical to the upright OpenFlexure, only
+tilted 90°: the condenser tip reaches **~20.85 mm past the objective tip**, so at
+the stock working distance (`travel_gap ≈ 3.35 mm`) it **brackets the 16 mm
+chip** with ~1.5 mm clearance at the chip's outer (+Y) face. Light therefore
+comes from the +Y side (condenser), passes through the 16 mm chip thickness, and
+reaches the objective on −Y — the chip sits **between** objective lens (−Y) and
+condenser lens (+Y), exactly as the sample sits between them in the upright
+instrument. This is the arrangement shown in all exploded figures.
+
+> Earlier revisions (up to 2026-11-29) wrongly assumed the stock condenser could
+> not clear a 16 mm chip and introduced a bespoke `illumination_extension`
+> dovetail riser to push the condenser further out. That part is **removed**: the
+> apparent clearance problem was an artefact of a stale chip-ring radius
+> (`R_window = 188.7 mm`, measured from the old XY-stage body STL) and an opened
+> `travel_gap = 10 mm`. With the chip ring drawn in to `R_window = 107 mm` and
+> `travel_gap` restored to the stock 3.35 mm, the stock condenser brackets the
+> chip by construction.
+
+The **light *source*** (the LED emitter feeding the condenser) is a separate
+follow-up part: a fibre-coupled multi-wavelength source on the +Y side (see the
+ModLight candidate below) that delivers a collimated beam to the condenser.
 
 **Reference candidate: ModLight** (Gibson et al. 2023, *HardwareX* 13, e00385;
 DOI [10.5281/zenodo.7385903](https://doi.org/10.5281/zenodo.7385903); article
@@ -556,31 +573,120 @@ Consequences / what changes vs. §4:
   carries over — now curved along the ring instead of a straight traverse.
 
 **Schematic massing draft:** `hardware/mount/openscad/turntable_mount_mesoscope.scad`
-(standalone, parametric — central hub/slewing bearing, rotating platform carrying
-the real tilted mesoscope, a FIXED annular reactor bridge on legs with the chips
-hanging hochkant facing inward, and a translucent **swept-envelope cylinder** that
-makes the collision constraint visible). Previews: `turntable_mount_preview.png`
-(3/4) and `turntable_mount_top.png` (plan, full ring). Companion to the linear
-`rail_mount_mesoscope.scad`.
+(standalone, parametric — central hub/slewing bearing, rotating platform + a
+**stand on the body's Z-motor face** (housing the electronics drawer) carrying the real tilted mesoscope, a FIXED
+reactor ring **raised above the body** and held by a **true central column** on
+the yaw axis (cap + spokes — no outer columns, no service mast; see §9.3), the
+chips hanging hochkant facing inward, a **head-mounted orbiting LED arm**, and a
+translucent **swept-envelope cylinder** that makes the collision constraint
+visible). Previews: `turntable_mount_preview.png` (3/4) and `turntable_mount_top.png`
+(plan, full ring). Companion to the linear `rail_mount_mesoscope.scad`.
 
-**Measured feasibility (from `complete_microscope_rms.stl`):** the body is
-±70..85 mm wide over almost its whole length and narrows to ±8.5 mm only in the
-last 7 mm (the objective nose). So the limiting radius when it rotates in place is
-the **wide front body corner at model (67.9, 137.1) → 153.1 mm** (pivot_y = 0),
-**not** the objective tip (146.65). Therefore:
+**Measured feasibility (from the reduced `main_body_mesoscope.stl` + optics
+module, native +Z frame, 2026-11-30):** the Z-only body dropped the XY stage and
+side housings, so its widest swept point about the yaw axis is now only
+**`model_swept_r0 = 67.78 mm`** (native `max √(x²+z²)`), while the objective tip
+reaches slightly **further** out at **`model_front_y = 71.65 mm`** (= sample_z 75
+− 3.35 mm working distance). The limiting radius is therefore the **objective
+tip**, not a body corner — the reverse of the old full-RMS body. With the stock
+working distance `travel_gap = 3.35 mm`:
 
-| pivot_y | R_tip | swept radius | R_window (tip+10) | body-corner clearance |
+| pivot_y | R_tip = front_y−pivot_y | swept radius = swept_r0−pivot_y | R_window = R_tip+gap | body-corner clearance |
 |---|---|---|---|---|
-| 0  | 146.7 | 153.1 | 156.7 | **+3.6 mm** |
-| 10 | 136.7 | 144.2 | 146.7 | +2.5 mm |
-| 20 | 126.7 | 135.4 | 136.7 | +1.3 mm |
-| 30 | 116.7 | 126.9 | 126.7 | **−0.2 mm (collide)** |
+| **−32** | **103.65** | **99.78** | **107.0** | **+7.22 mm** (phase-4 central-column default) |
+| 0  | 71.65 | 67.78 | 75.0 | +7.22 mm |
+| 20 | 51.65 | 47.78 | 55.0 | +7.22 mm |
 
-Consequences baked into the draft: the yaw axis must sit **near the body back**
-(`pivot_y ≲ 20`) or the body sweeps wider than the ring; the microscope is thus
-**cantilevered** off the axis → a **counterweight** on the −radial side is
-required (massed in, parametric). Corner clearance is governed by `travel_gap`
-minus the 6.4 mm corner-over-tip overhang — raise `travel_gap` for more margin.
+Clearance `corner_clear = R_window − swept_r = travel_gap + (front_y − swept_r0)
+= travel_gap + 3.87` is **independent of `pivot_y`** (both R_window and swept
+radius shift by −pivot_y), so moving the axis only trades reach vs. ring size,
+not clearance. The microscope
+is **cantilevered** off the axis → a **counterweight** on the −radial side is
+required (massed in, parametric); a larger negative `pivot_y` lengthens the lever,
+so the counterweight grows. **Phase 4 (§9.3) adopts `pivot_y = −32`**: a negative
+pivot pushes the body *radially outward* so its back face stands ~32 mm off the
+axis, opening a central Ø~60 mm shaft for a real floor-to-ring central column.
+
+### 9.3 Ring raised above the body + central column + Z-motor-face stand (2026-11-26)
+
+Decided with the user: the reactor ring must be **lifted above the mesoscope
+body** and carried **without outer columns**, so the whole space **below and
+radially outside** the chips stays free. Reason: the **illumination (LED)
+structure rides on the rotating mesoscope head** and must reach **around to the
+OUTER face of each chip from below** for trans-illumination (light outside →
+through the 16 mm chip → objective inside). Outer support legs would block that
+orbiting LED arm. This supersedes the leg-supported bridge of §3/§6 for the
+turntable variant (the straight-rail variant keeps its legged bridge).
+
+**Phase 4 (2026-11-26) — a truly central, plug-and-play holder.** An earlier
+draft carried the ring from a **central overhead spider on a single off-centre
+service mast** (one station sacrificed), because measured from
+`complete_microscope_rms.stl` the body approaches the yaw axis to **r = 2.19 mm**
+and fills `r < 15 mm` up to **world z ≈ 143 mm** — leaving no central shaft for a
+floor-to-ring post *at `pivot_y = 0`*. The user asked instead for a **central**
+holder (plug-and-play) and for the **Z-motor-face stand** to be modelled. Both are
+now in the draft:
+
+- **Yaw axis moved behind the body (`pivot_y = −32`).** A negative pivot pushes
+  the body radially outward so its **back face stands ~32 mm off the axis**,
+  opening a central **Ø~60 mm clear shaft**. This costs a modestly larger ring
+  (`R_window = 107 mm` vs. 75 at `pivot_y = 0`) and hence a longer lever / heavier
+  counterweight, but corner clearance is unchanged (**+7.22 mm**, see §9.1 table)
+  and the ring becomes **symmetric** — every station carries a chip, no service
+  sector.
+- **Central column (`central_column`).** A real **floor-to-ring post on the yaw
+  axis** (`col_r = 22 mm`) rises through that shaft from the base past the ring
+  board to `col_top ≈ 308.9 mm`, topped by a **hub cap** (`cap_r = 28`). The
+  rotating hub + platform are **annuli** whose bore (`hub_bore_r = col_r + col_gap
+  = 28`) runs around the fixed column. Spokes (`ring_hub_cap`) fan from the cap
+  out to the **raised ring board** (underside `board_z0 ≈ 290.9 mm`,
+  `ring_gap = 14 mm` above the body top `body_top_z ≈ 276.9 mm`).
+- **Upright stand + printable Befestigungsebene adapter (`microscope_stand`).** The
+  **full-height stand** stands **upright on its foot base** on the platform
+  (`hub_top = 40`) and rises to the stand top (`stand_top = hub_top + stand_h =
+  131`, `stand_h = 91 mm` = the real upstream `microscope_stand_height`); it
+  **houses the electronics drawer** (Pi 5 + AI HAT+ + Sangaboard) — the same stand
+  used in the upright build. On the stand top sits a **separate printable
+  "Befestigungsebene" adapter** (`turntable_mount_plate_mesoscope.stl`,
+  `build_mount_plate.sh`): a wedge whose **horizontal bolt flange**
+  (`bracket_t = 8 mm`) bolts to the stand **exactly like a microscope would** —
+  four vertical M3 on the stand's own `base_mounting_holes` lug pattern, the flange
+  dropping into the stand's top opening and resting on the **mounting-lug tops**
+  (`stand_top − microscope_depth = 128`), the screws going straight down into the
+  stand's **captive nut traps**. The four bolt pads sit **outside the wedge
+  footprint** (central spine `|x| < 37.7`) so the heads stay reachable from above.
+  Its **tilted top face** is **coplanar with the body's §9.2 Z-motor mount
+  plane**, carrying the compact §9.2 M3 pattern (`mount_plate_dx/dy = 26/22`) that
+  bolts **up into the body's captive §9.2 nuts**. Both joints are real screw
+  connections with a cap counterbore on the adapter's outer face. A
+  central **Aussparung** (`pocket_r = 21 mm`, sized to the body
+  `motor_clear_r = 20` + Spiel) lets the body's baked-in **28BYJ-48 Z-motor
+  protrude forward-and-down** through the adapter into the open stand shell — the
+  reason the body keeps its tilted pose (optical axis horizontal) and the mounting
+  plane is **not horizontal** but ~66° off horizontal (= the §9.2 face). The
+  adapter is single-sourced from the body's own `z_motor_mount_plane` /
+  `z_motor_face_mount_plate_positions` modules, so its bolt holes + motor bore
+  **co-register with the printed body by construction**. Height cascade unchanged
+  (`rest_z = stand_top + bracket_t = 139`, `oa_z = rest_z − model_base_dz ≈
+  229.8 mm`). In `exploded_turntable.scad` the stand + drawer are the **real STLs**
+  (`microscope_stand_mesoscope.stl`, `electronics_drawer_mesoscope.stl`) and the
+  adapter imports as its **own explosion layer**.
+- **Chips hang down** from the raised board on hangers to the **optical-axis
+  height** (`oa_z ≈ 229.8 mm`) — they must stay at axis height for horizontal
+  imaging; only the *support* is overhead. Ports/tubes exit the chip tops.
+- **Head-mounted LED arm** (`illumination_arm`, rides with the microscope): a
+  **low run under the chips** → an **outer riser** behind the chip → a
+  **collimator head facing inward** at the chip's outer face
+  (`led_out_r = R_window + reactor_t + 6`). As the head rotates it sweeps the
+  sub-chip annulus — the LED "moves around the chips from below", which is why
+  the space below + outside must be clear.
+
+**Constraints flagged (massing-level):** the column needs the central Ø~60 shaft
+clear — holds at `pivot_y = −32` for the current body (nearest body material ~30 mm
+off the axis). With no service mast the **scan arc is now full 360°**; cabling
+across the joint still wants a slip ring or a twist-limited service loop (§9.1),
+but no station is sacrificed. Column/spoke/hanger/board dimensions are schematic;
+a real ring need not be a full solid annulus.
 
 ### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
 
@@ -607,15 +713,35 @@ This interface is **kinematics-agnostic** — the same 60 mm M3 pattern carries 
 microscope whether the carrier is the linear carriage (§4) or the turntable hub
 (§9.1).
 
-### Handoff addition (2026-11-24)
+### Handoff addition (2026-11-24, extended 2026-11-26)
 - [x] Motor-face M3 mount ears (`z_motor_face_mount_ears_*`), 60 mm base — done.
 - [x] Turntable massing draft: `turntable_mount_mesoscope.scad` — central hub,
-      fixed annular reactor bridge, swept-envelope collision check, counterweight.
-      Working distance re-derived as a ring radius (R_window ≈ 156.7 at pivot_y 0).
-- [ ] Confirm the **real CoG** in the tilted pose → size the counterweight and
-      pick `pivot_y` (feasible band 0..~20; trades reach vs. ring radius).
+      rotating platform, swept-envelope collision check, counterweight.
+- [x] **Ring raised above the body, head-mounted orbiting LED arm** (§9.3).
+- [x] **Phase 4 — central plug-and-play holder + Z-motor-face stand** (§9.3):
+      yaw axis moved behind the body (`pivot_y = −32`) to open a central shaft;
+      a real floor-to-ring **central column** (`central_column` + `ring_hub_cap`
+      cap/spokes) replaces the off-centre service mast; a full-height **upright
+      `microscope_stand`** **houses the electronics drawer** (Pi 5 + AI HAT+ +
+      Sangaboard), raising the microscope ~77 mm (`rest_z` 62 → 139 via
+      `stand_h = 91` + `bracket_t = 8`, `oa_z` → 229.8). Ring now **symmetric** (no
+      service sector). Exploded scene imports the **real stand + drawer STLs** +
+      build path updated (`exploded_turntable.scad`, `build_exploded.sh turntable`).
+- [x] **Mounting revised (2026-11-27) — separate printable Befestigungsebene
+      adapter with Z-motor Aussparung** (§9.3): the body keeps its tilted pose; a
+      new printable part (`turntable_mount_plate_mesoscope.scad`,
+      `build_mount_plate.sh` → `turntable_mount_plate_mesoscope.stl`) carries the
+      body on a §9.2-coplanar tilted face and passes the protruding 28BYJ-48
+      Z-motor through a central Aussparung into the open stand shell. Single-sourced
+      from the body's own §9.2 mount modules (co-registers by construction).
+- [ ] Confirm the **real CoG** in the tilted pose → size the counterweight (lever
+      grows at `pivot_y = −32`).
 - [ ] Rotary drive choice (slewing ring + stepper/worm) sized for the cantilever
       moment; self-locking preferred (hold station without current).
 - [ ] Cabling across the rotating joint: slip ring vs. twist-limited service loop
-      with return-to-home (bore `hub_bore_r` already provided for routing).
-- [ ] Confirm angular pitch / `n_reactors` against the real chip + tube spacing.
+      with return-to-home (bore `hub_bore_r = 28` around the fixed column). Scan
+      arc is now full 360° (no station sacrificed).
+- [ ] Confirm angular pitch / `n_reactors` against the real chip + tube spacing
+      (all 6 stations now usable).
+- [ ] Verify the LED arm clears neighbouring chips/hangers over the full scan arc
+      and size the real collimator/fibre tip (ModLight, §6.2) on the head.

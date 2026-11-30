@@ -22,13 +22,24 @@ This variant removes it.
 - `xy_flexures`, `xy_leg_ties` — flexures and print ties
 - `side_housing` — the two X/Y motor cable housings on the outer walls
 - `xy_actuator_cut_outs` — no columns left to clear from the walls
+- `reflection_illuminator_cutout` — the epi/reflection-illuminator hole through the
+  body (2026-11-29). The mesoscope images external chips with **trans-illumination**
+  (condenser on the chip's outer face via the dovetail extension clipped into the
+  `z_axis_casing` illumination dovetail), so no reflection illuminator passes through
+  the body. The module definition is kept (the stand lib still `use`s it); only the
+  call in `internal_xy_structure` was dropped.
+- `mounting_hole_lugs` — the four M3 XY-side base lugs (2026-11-29). In the tilted
+  pose the body mounts on its **Z-motor face** (the §9.2 `z_motor_face_mount_plate`)
+  onto the turntable Befestigungsebene adapter; no real part bolts to the base lugs
+  (the rail mount is massing on a generic adapter). Module definition kept (stand lib
+  `use`s it); only the call in `mesoscope_walls_and_z_casing` was dropped.
 
 ## What is kept
 
 - `complete_z_actuator` + `z_axis_casing` (focus, optics module mount, condenser/illumination dovetail mount)
-- `internal_xy_structure` — inner wall + base with the central optics cut-out and the reflection-illuminator cut-out
+- `internal_xy_structure` — inner wall + base with the central optics cut-out
 - outer walls (`wall_inside/outside_xy_actuators`, `wall_between_actuators`) — where the actuator columns stood, a short straight wall segment (`mesoscope_actuator_stub_wall`) closes the gap
-- `mounting_hole_lugs` — the four M3 base lugs (needed later for the rail carriage adapter)
+- `z_motor_face_mount_plate` — the flat §9.2 plate on the Z-motor face with four M3 captive-nut holes (the turntable adapter bolts here)
 - logos / version string on the outer walls
 
 Removing the X/Y flexures also removes the X/Y gravity-sag risk of the tilted
