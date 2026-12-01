@@ -47,12 +47,13 @@ ansible vps -m ping -i inventory/hosts.yml           # connectivity check
 ### Build 3D-printed parts (OpenSCAD)
 STLs are written to `hardware/stl/models/`. All scripts take an `OPENSCAD` env var to override
 the binary. Most scripts need an upstream OpenFlexure clone (they copy custom `.scad` overrides
-into it before rendering); `build_rack.sh` is the exception — **standalone**.
+into it before rendering); `build_rack.sh`, `build_carousel.sh` are the exceptions — **standalone**.
 ```bash
 hardware/optics/openscad/build_optics.sh [125|150|all]   # tube-lens optics module (upstream clone)
 hardware/stand/openscad/build_stand.sh                    # Pi5+AI-HAT+Sangaboard stand (upstream clone)
 hardware/body/openscad/build_body.sh [mesoscope|original|all]  # Z-focus-only body, no XY stage (upstream clone)
 hardware/mount/openscad/build_mount_plate.sh              # turntable Befestigungsebene adapter w/ Z-motor Aussparung (upstream clone)
+hardware/mount/openscad/build_carousel.sh [all|base|hub|platform|column|ring]  # printable turntable carousel parts (STANDALONE)
 hardware/rails/openscad/build_rack.sh [N]                 # RAILS parametric bioreactor rack (STANDALONE, default N=3)
 ```
 Clone the upstream with:
