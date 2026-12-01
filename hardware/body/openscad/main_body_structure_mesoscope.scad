@@ -653,28 +653,60 @@ module z_motor_mount_plane(params){
     }
 }
 
-module main_body(params, version_string){
-    // Mesoscope SKELETON body (re-design 2026-12-01): only the three mounts the
-    // tilted, external-chip setup actually needs -- Z-focus MOTOR, OBJECTIVE and
-    // CONDENSER -- plus the Z casing. The whole X/Y wall box and inner base plate
-    // are gone (no sample stage, no enclosure).
-    //   * complete_z_actuator() -> Z-motor lugs + objective dovetail mount +
-    //     Z flexures/struts/actuator column.
-    //   * z_axis_casing(condenser_mount=true) -> casing around the struts + the
-    //     condenser/illumination dovetail arm, carried on an add_hull_base foot.
-    // The turntable adapter bolts to the body via the Z-motor's OWN two screws
-    // (the cable-tidy pair) -- so there is NO body-fused stand flange any more.
-    // The §9.2 z_motor_face_mount_plate was removed (2026-12-01): it was a large
-    // rectangular block hallucinated onto the motor face during the reduction and
-    // is redundant under the motor-screw mount strategy.
-    // version_string is no longer stamped: the logos lived on the removed walls.
-    difference(){
-        union(){
-            add_hull_base(microscope_base_t()){
-                z_axis_casing(params, condenser_mount=true);
+module z_brace(params){
+    // Minimal Z-only brace that grounds the Z actuator COLUMN to the base without
+    // reintroducing any X/Y actuator housing. Upstream grounds the column THROUGH
+    // the wall_inside/between_xy_actuators hulls, which also carry the X/Y motors;
+    // here we hull ONLY the two z_actuator_wall_vertices (front<->back) so the
+    // brace stays inside the Z envelope. reflect_x mirrors it to both sides.
+    add_hull_base(microscope_base_t()){
+        reflect_x(){
+            hull(){
+                z_actuator_wall_vertex(params, front=true);
+                z_actuator_wall_vertex(params, front=false);
             }
-            complete_z_actuator(params);
         }
-        z_axis_casing_cutouts(params);
+    }
+}
+
+module main_body(params, version_string){
+    // Mesoscope body (re-design 2026-12-01, X/Y-remnant removal 2026-12-01): the
+    // Z-focus mechanism PLUS the MINIMAL body structure that GROUNDS it -- nothing
+    // of the X/Y actuators or sample stage. History of this module:
+    //   * The "skeleton" reduction over-cut: it dropped the inner body wall and
+    //     the actuator walls, leaving the Z-flexure mechanism without a rigid
+    //     static anchor and the actuator column un-braced -> the optics-module
+    //     rail was no longer fastened to the body, so no Z travel was possible.
+    //   * The first repair over-shot the other way: it pulled back in
+    //     mesoscope_walls_and_z_casing(), which includes wall_inside/outside/
+    //     between_xy_actuators -> the leftover X/Y motor housing wings returned
+    //     (body widened to X +/-60.6).
+    // This version keeps ONLY what the Z mechanism needs, and no X/Y remnants:
+    //   * internal_xy_structure() -> the inner body wall around the optics bore
+    //     that the objective-mount flexures anchor into (NOT a moving XY stage).
+    //   * z_axis_casing(condenser_mount) on an add_hull_base foot -> the casing
+    //     around the struts that grounds the body-side flexure ends + carries the
+    //     condenser/illumination dovetail arm.
+    //   * z_brace() -> a slim Z-only hull that ties the actuator column to the
+    //     base (replacing the X/Y-actuator walls that upstream braced it through).
+    //   * complete_z_actuator() -> objective dovetail mount + Z flexures/struts +
+    //     actuator column. Unioned OUTSIDE the z_axis_casing_cutouts difference so
+    //     the thin flexures are never severed (that would float the objective
+    //     mount off as a second component).
+    // NO §9.2 z_motor_face_mount_plate flange: the turntable adapter bolts to the
+    // Z-motor's OWN two screws (the cable-tidy pair). version_string is not
+    // stamped (the body_logos sat on X/Y-stage faces removed for the mesoscope).
+    union(){
+        difference(){
+            union(){
+                internal_xy_structure(params);
+                add_hull_base(microscope_base_t()){
+                    z_axis_casing(params, condenser_mount=true);
+                }
+                z_brace(params);
+            }
+            z_axis_casing_cutouts(params);
+        }
+        complete_z_actuator(params);
     }
 }
