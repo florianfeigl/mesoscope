@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Build the mesoscope turntable mount plate STL — the printable "Befestigungsebene"
-# adapter that sits on the upright electronics stand and carries the tilted body
-# on its §9.2 Z-motor-face pattern, with a central Aussparung for the 28BYJ-48.
+# adapter that sits on the upright electronics stand and carries the tilted body,
+# bolted to the Z-motor's own two screws via two ears, with a central Aussparung
+# for the 28BYJ-48 (the adapter replaces the cable tidies on those screws).
 #
 # Prerequisites:
 #   - OpenSCAD >= 2021.01 installed and in PATH
 #   - openflexure-microscope repo cloned at UPSTREAM_DIR
 #     (hq_camera branch, git lfs pulled)
 #
-# The adapter REUSES the body §9.2 mount-plate modules/params, so the body
-# override (main_body_structure_mesoscope.scad) is copied into the clone before
-# rendering (same single-source rationale as build_body.sh). Same override
-# pattern as build_stand.sh / build_optics.sh.
+# The adapter REUSES the body motor-flange modules (z_motor_mount_plane,
+# motor_screw_pos/motor_shaft_pos), so the body override
+# (main_body_structure_mesoscope.scad) is copied into the clone before rendering
+# (same single-source rationale as build_body.sh). Same override pattern as
+# build_stand.sh / build_optics.sh.
 #
 # Usage:
 #   ./build_mount_plate.sh

@@ -69,6 +69,7 @@ col_wall    = 4;           // column tube wall -> bore for cable routing
 col_bore_r  = col_r - col_wall; // 18  central cable channel radius
 col_segments= 1;           // >1 : split the column by height, laid side-by-side
 lighten     = true;        // lightening holes in the big discs
+mem_t       = 2;           // ring: continuous base membrane (one-piece print floor)
 
 // Derived fits
 hub_bore_r  = col_r + bearing_clearance; // 22.4  plain-bearing bore
@@ -204,9 +205,14 @@ module part_column() {
 }
 
 // ====================== 5) RING + CAP + SPOKES (FIXED) ======================
-// Raised reactor-ring board with per-station cutouts, hub cap seating on the
-// column spigot (locked by 3 radial set screws), and n_reactors spokes tying the
-// cap to the board. One manifold piece (Ø262, prints flat on a >=400 bed).
+// Reactor-ring board with per-station cutouts, hub cap (a tube slipped over the
+// column spigot from below, locked by 3 radial set screws) and n_reactors spokes
+// tying the cap to the board. ONE-PIECE PRINT: the board annulus, the cap and the
+// spokes are all grounded on a single base plane (z = board_z0) and fused by a
+// thin continuous membrane across the inner zone (cap_r..bridge_in_r). That gives
+// the wheel a continuous base surface so it slices/prints as one manifold solid
+// (earlier the cap floated 6 mm above the board underside with only top spokes ->
+// no continuous base -> print failed). Prints flat on a >=400 bed (Ø262).
 module part_ring() {
     difference() {
         union() {
@@ -216,15 +222,23 @@ module part_ring() {
                     cylinder(r = bridge_out_r, h = bridge_t);
                     translate([0,0,-EPS]) cylinder(r = bridge_in_r, h = bridge_t + 2*EPS);
                 }
-            // hub cap (seats on the column shoulder at col_top-cap_h)
-            translate([0,0,col_top-cap_h]) cylinder(r = cap_r, h = cap_h);
-            // spokes cap -> board
+            // continuous base membrane: fuses cap + spokes + board inner edge on
+            // the bed plane so the whole wheel has ONE flat base (one-piece print).
+            translate([0,0,board_z0])
+                difference() {
+                    cylinder(r = bridge_in_r, h = mem_t);
+                    translate([0,0,-EPS]) cylinder(r = cap_r - 2, h = mem_t + 2*EPS);
+                }
+            // hub cap TUBE, grounded on the base plane up to the column top
+            // (slips over the spigot; its deep bore is cut below).
+            translate([0,0,board_z0]) cylinder(r = cap_r, h = col_top - board_z0);
+            // spokes cap -> board, grounded on the base plane (full board height)
             for (i = [0:n_reactors-1]) rotate([0,0,i*station_deg + station_deg/2])
-                translate([-spoke_w/2, cap_r-2, board_top-spoke_h])
-                    cube([spoke_w, bridge_in_r - cap_r + 4, spoke_h]);
+                translate([-spoke_w/2, cap_r-2, board_z0])
+                    cube([spoke_w, bridge_in_r - cap_r + 4, board_top - board_z0]);
         }
-        // cap socket for the column spigot (slip fit from below)
-        translate([0,0,col_top-cap_h-EPS]) cylinder(r = 12 + 0.3, h = cap_h + 2*EPS);
+        // cap socket for the column spigot (slip fit from below, deep blind bore)
+        translate([0,0,board_z0-EPS]) cylinder(r = 12 + 0.3, h = col_top - board_z0 + 2*EPS);
         // 3 radial set screws locking the cap to the spigot
         for (i = [0:2]) rotate([0,0,i*120])
             translate([0,0,col_top-cap_h/2]) rotate([0,90,0])

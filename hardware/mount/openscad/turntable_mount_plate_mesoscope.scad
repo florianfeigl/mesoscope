@@ -6,13 +6,14 @@
 // horizontal (face normal = motor axis, which points forward and ~24° DOWN).
 // The adapter therefore has TWO faces at a fixed relative angle:
 //
-//   * TOP (body side): a plate COPLANAR with the body §9.2 motor-flange plane,
-//     carrying the compact §9.2 M3 pattern (mount_plate_dx/dy = 26/22) and a
-//     central Aussparung through which the 28BYJ-48 Z-motor (baked into the
-//     body STL) protrudes forward-and-down into open space. Built with the
-//     body's OWN z_motor_mount_plane()/z_motor_face_mount_plate_positions()
-//     modules, so the bolt holes + motor bore align with the printed body BY
-//     CONSTRUCTION.
+//   * TOP (body side): two screw EARS coplanar with the body motor-flange plane,
+//     bolted to the Z-motor's OWN two mounting screws (the cable-tidy pair,
+//     motor_screw_pos = [±17.5, -12.2]), with a central Aussparung through which
+//     the 28BYJ-48 Z-motor (baked into the body STL) protrudes forward-and-down
+//     into open space. The ears are placed with the body's OWN z_motor_mount_plane()
+//     + motor_screw_pos(), so the bolt holes + motor bore align with the printed
+//     body BY CONSTRUCTION. The adapter REPLACES the cable tidies on these screws;
+//     there is no longer a body-fused §9.2 flange.
 //   * BOTTOM (stand side): a flat HORIZONTAL bolt flange that drops into the
 //     upright stand's top opening and bolts to it EXACTLY like a microscope —
 //     four M3 screws on the stand's own base_mounting_holes lug pattern, resting
@@ -41,9 +42,10 @@ use <libs/main_body_structure.scad>
 $fn = 48;
 params = default_params();
 
-// --- reused interface geometry (single-sourced from the body §9.2 modules) ---
+// --- reused interface geometry (single-sourced from the body motor modules) ---
 h      = key_lookup("actuator_h", params) + z_actuator_travel(params);
-sp     = motor_screw_pos(h);          // motor screw ref (sp.y ~ -12.2, sp.z ~ 40.9)
+sp     = motor_screw_pos(h);          // one motor screw ref (sp = [17.5, -12.2, sp.z])
+shaft  = motor_shaft_pos(h);          // motor axis ([0, -20, ...]) -> Aussparung centre
 tilt   = z_actuator_tilt(params);     // ~ -24.2°
 
 // --- turntable-scene layout constants (MUST match turntable_mount_mesoscope.scad) ---
@@ -53,12 +55,16 @@ stand_top  = 131;    // world z of the upright stand top (adapter base sits here
 
 
 // --- adapter parameters ---
-plate_t    = 8;      // §9.2 interface-plate thickness (grows OUTWARD from the face)
-boss_r     = 5;      // interface-pad corner radius (== body mount_plate_boss_r)
-pocket_r   = 21;     // motor Aussparung: matches body motor_clear_r(20) + Spiel
-m3_clear_d = 3.4;    // M3 clearance
-cbore_d    = 6.5;    // M3 cap-head counterbore
+plate_t    = 8;      // ear thickness (grows OUTWARD from the motor-flange face)
+ear_r      = 6;      // screw-ear radius around each M4 motor screw (M4 head + wall)
+pocket_r   = 15;     // motor Aussparung: clears the 28BYJ-48 can (r~14) + Spiel,
+                     // centred on the motor axis so the ±17.5 ears stay intact
+m3_clear_d = 3.4;    // M3 clearance (stand side)
+cbore_d    = 6.5;    // M3 cap-head counterbore (stand side)
 cbore_h    = 4;
+m4_clear_d = 4.5;    // M4 clearance (body side, Z-motor screws)
+m4_cbore_d = 8.0;    // M4 cap-head counterbore (body side)
+m4_cbore_h = 4;
 
 // --- stand-side mounting interface ---------------------------------------
 // The adapter bolts to the upright stand EXACTLY like a microscope would: four
@@ -70,7 +76,9 @@ cbore_h    = 4;
 microscope_depth = 3;                              // part drop into the stand shell rim
 stand_mate_z     = stand_top - microscope_depth;   // world z of the stand lug tops (128)
 base_t           = 8;                              // stand bolt-pad / web thickness
-pad_r            = 7;                              // bolt-pad radius around each stand hole
+pad_r            = 5;                              // bolt-pad radius around each stand hole
+                                                   // (7->5: 2mm narrower outward so the part
+                                                   // drops into the stand opening without bending)
 nut_reach        = 12;                             // hole depth below the lug top (into the trap)
 
 // echo the resolved interface numbers for the verification pass
@@ -88,17 +96,23 @@ module on_mount_face(){
                 children();
 }
 
+// The two Z-motor screw positions on the motor-flange plane ([±17.5, -12.2]).
+module motor_screw_positions(){
+    for (sx = [1, -1]) translate([sx*sp.x, sp.y, 0]) children();
+}
+
 // --- solids -----------------------------------------------------------------
-// TOP interface plate: the §9.2 mount-plate FOOTPRINT (rounded-rect hull of the
-// four corner bosses, == the body's own flat flange pad) on the motor-flange
-// plane, growing OUTWARD (+local z). Matching the body footprint keeps the pad
-// coplanar/flush with the body face without overhanging into the casing.
+// TOP interface: two screw EARS straddling the motor, bolted to the Z-motor's
+// own two screws, on the motor-flange plane, growing OUTWARD (+local z). The
+// hull makes a capsule bar between the ears; the central span is later removed
+// by motor_pocket() so the motor can protrude through (the ears stay at ±17.5,
+// outside the pocket).
 module interface_plate_solid(){
     on_mount_face()
         translate([0, 0, sp.z])
             hull()
-                z_motor_face_mount_plate_positions(sp)
-                    cylinder(r = boss_r, h = plate_t, $fn = 32);
+                motor_screw_positions()
+                    cylinder(r = ear_r, h = plate_t, $fn = 32);
 }
 // BOTTOM stand interface: a flat bolt web resting on the stand's mounting-lug
 // tops. One pad per base_mounting_holes position (shifted by -pivot_y into the
@@ -113,25 +127,26 @@ module stand_base_solid(){
 }
 
 // --- negatives --------------------------------------------------------------
-// motor Aussparung: a bore along the motor axis, long enough to clear the
-// protruding 28BYJ-48 (through the plate, both directions).
+// motor Aussparung: a bore along the motor AXIS (centred on the shaft, not the
+// screws), long enough to clear the protruding 28BYJ-48 (through the plate, both
+// directions). Centred on the axis so the ±17.5 ears + their screw holes survive.
 module motor_pocket(){
     on_mount_face()
-        translate([0, sp.y, sp.z - 20])
+        translate([shaft.x, shaft.y, sp.z - 20])
             cylinder(r = pocket_r, h = plate_t + 40);
 }
-// body-side bolts: M3 clearance through the interface plate into the body's
-// captive §9.2 nut traps, with a cap-head counterbore on the adapter's OUTER
-// face so the screw head seats (the body holds the nut, the screw comes from
-// the adapter side). On the §9.2 pattern, along the plate normal.
+// body-side bolts: M4 clearance through the two ears into the Z-motor's own
+// self-tap screw holes (the adapter sits where the cable tidies did, under the
+// screw heads), with a cap-head counterbore on the adapter's OUTER face so the
+// head seats. On the motor-screw pattern, along the plate normal.
 module body_holes(){
     on_mount_face()
-        z_motor_face_mount_plate_positions(sp)
+        motor_screw_positions()
             translate([0, 0, sp.z]){
                 translate([0, 0, -2])
-                    cylinder(d = m3_clear_d, h = plate_t + 4, $fn = 24);     // clearance
-                translate([0, 0, plate_t - cbore_h])
-                    cylinder(d = cbore_d, h = cbore_h + 2, $fn = 24);        // outer counterbore
+                    cylinder(d = m4_clear_d, h = plate_t + 4, $fn = 24);     // clearance
+                translate([0, 0, plate_t - m4_cbore_h])
+                    cylinder(d = m4_cbore_d, h = m4_cbore_h + 2, $fn = 24);  // outer counterbore
             }
 }
 // stand-side bolts: vertical M3 clearance from above the web down past the lug

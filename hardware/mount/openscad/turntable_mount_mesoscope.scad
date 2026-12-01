@@ -14,8 +14,9 @@
 //       SEPARATE PRINTABLE "Befestigungsebene" ADAPTER
 //       (turntable_mount_plate_mesoscope.stl) sits on the stand top: a wedge
 //       whose horizontal base bolts to the stand and whose TILTED top face is
-//       coplanar with the body's §9.2 Z-motor mount plane, carrying the compact
-//       §9.2 M3 pattern. The body keeps its tilted pose (optical axis
+//       coplanar with the body's Z-motor mount plane, carrying two screw EARS
+//       bolted to the Z-motor's OWN two screws (motor_screw_pos = [±17.5,-12.2],
+//       the old cable-tidy pair). The body keeps its tilted pose (optical axis
 //       horizontal); its baked-in 28BYJ-48 Z-motor protrudes forward-and-down
 //       through a central AUSSPARUNG in the adapter into the open stand shell.
 //       The adapter is single-sourced from the body's own mount modules so the
@@ -49,12 +50,15 @@
 // (resting) face at native Z = 0, body top at native Z = 63. microscope()
 // tilts it with rotate([-90,0,0]) so native +Z -> world +Y (horizontal radial):
 //   world_x = native_x,  world_y = native_z - pivot_y,  world_z = oa_z - native_y.
-//  * Body bounding box (native coords): X -42.01..42.01, Y 9.30..88.32,
+//  * Body bounding box (native coords): X -42.01..42.01, Y 9.30..81.07,
 //    Z 0..63. Optical axis at native (x=0, y=0) (the optics is symmetric there).
 //    (Skeleton re-design 2026-12-01 dropped the X/Y wall box: X shrank from
-//    +-60.57 to +-42.01 and the native-Y floor rose from -33.16 to 9.30; the
-//    Z range, swept radius and objective reach below are UNCHANGED because the
-//    casing top, condenser arm and objective dovetail are fixed by the Z geometry.)
+//    +-60.57 to +-42.01 and the native-Y floor rose from -33.16 to 9.30. The
+//    §9.2 stand flange was then removed 2026-12-01 (the adapter now bolts to the
+//    Z-motor's own screws), dropping native-Y max from 88.32 to 81.07. The
+//    Z range, swept radius (67.78) and objective reach (model_front_y) are all
+//    UNCHANGED -- the casing top, condenser arm and objective dovetail are fixed
+//    by the Z geometry and the flange sat behind the objective in +native-Y.)
 //  * Sample plane at native Z = 75 (upstream sample_z); stock objective tip at
 //    native Z ~= 71.65 (sample_z - 3.35 mm working distance) -> model_front_y.
 //  * Swept radius about the model origin (pivot_y = 0) = max sqrt(x^2+z^2) =
@@ -87,7 +91,7 @@ $fn = 64;
 // ===================== MICROSCOPE MODEL =====================
 // The body is the Z-focus-only mesoscope body (main_body_mesoscope.stl), built
 // from the SAME body modules the adapter is single-sourced from, so it mounts
-// on the adapter's §9.2 face BY CONSTRUCTION (see microscope() below). It is a
+// on the adapter's motor-screw ears BY CONSTRUCTION (see microscope() below). It is a
 // NATIVE (upright) body STL: optical axis = body +Z. The scene tilts it into
 // the horizontal-optical-axis pose with the body's own mount-plane transform.
 // Earlier drafts used complete_microscope_rms.stl, a PRE-TILTED full RMS
@@ -140,7 +144,7 @@ hub_top   = 40;    // z of the rotating turntable platform top
 // electronics drawer (Pi 5 + AI HAT+ + Sangaboard). stand_h = the real upstream
 // stand height (microscope_stand_height for the Pi 5 / AI-HAT stack). A
 // separate printable Befestigungsebene ADAPTER (bracket_t thick at its base)
-// sits on the stand top and carries the tilted body on its §9.2 face.
+// sits on the stand top and carries the tilted body on its motor-screw ears.
 stand_h   = 91;    // platform top -> stand top (real upstream stand height)
 bracket_t = 8;     // adapter base-slab thickness on the stand top
 stand_top = hub_top + stand_h;         // world z of the stand top (131)
@@ -171,9 +175,10 @@ cap_h       = 12;
 spoke_w     = 14;                       // spoke bar width (tangential)
 spoke_h     = 10;                       // spoke bar thickness (vertical)
 
-// The §9.2 Z-motor-face M3 mount pattern is carried by the separate printable
-// Befestigungsebene adapter (turntable_mount_plate_mesoscope.stl), single-
-// sourced from the body's own mount modules — see build_mount_plate.sh.
+// The Z-motor-screw ear mount (M4 into the motor's own two screws) is carried
+// by the separate printable Befestigungsebene adapter
+// (turntable_mount_plate_mesoscope.stl), single-sourced from the body's own
+// motor modules — see build_mount_plate.sh.
 
 // Head-mounted illumination: the STOCK OpenFlexure condenser module, clipped
 // straight into the body's own female illumination dovetail (NO custom arm). It
@@ -238,7 +243,7 @@ module microscope_stand(theta) {
             translate([0, -pivot_y, hub_top])
                 import("../../stl/models/microscope_stand_mesoscope.stl", convexity=6);
         // printable Befestigungsebene adapter: horizontal base on the stand top,
-        // tilted §9.2 top face carrying the body, central Aussparung for the
+        // tilted motor-screw-ear top carrying the body, central Aussparung for the
         // protruding Z-motor. Modelled in world coords -> import as-is.
         color([0.90,0.60,0.30]) import("../../stl/models/turntable_mount_plate_mesoscope.stl", convexity=8);
         // massed electronics drawer inside the stand: Pi 5 / AI HAT+ /
@@ -254,10 +259,10 @@ module microscope_stand(theta) {
 module microscope(theta) {
     // NATIVE body STL (optical axis = body +Z). rotate([-90,0,0]) tilts it into
     // the horizontal-optical-axis pose (native +Z -> world +Y), the SAME frame
-    // the adapter builds its §9.2 face in (on_mount_face does
+    // the adapter builds its motor-flange plane in (on_mount_face does
     // translate([0,-pivot_y,oa_z]) rotate([-90,0,0]) z_motor_mount_plane). The
-    // body's own §9.2 mount plate is baked into this STL, so its face seats
-    // flush on the adapter top BY CONSTRUCTION. The HQ optics module + stock RMS
+    // body's 28BYJ-48 Z-motor (and its own two screws) is baked into this STL,
+    // so the adapter's ears seat on those screws BY CONSTRUCTION. The HQ optics module + stock RMS
     // objective share the body STL frame (same place as in exploded_view.scad),
     // so the objective reaches along +native-Z toward the chip window at R_tip.
     rotate([0,0,theta])
