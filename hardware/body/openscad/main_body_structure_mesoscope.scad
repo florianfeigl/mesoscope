@@ -717,29 +717,26 @@ module z_motor_face_mount_plate_holes(params){
 }
 
 module main_body(params, version_string){
-    // Mesoscope main body: Z focus actuator + casing only, no XY stage.
-    // The Z-motor mounting screws use the stock upstream self-tap lugs (the
-    // captive-nut plugs/traps were dropped in the 2026-11-25 re-design). The flat
-    // stand-mount plate on the Z-motor face is unioned last and its four M3
-    // captive-nut holes are cut from the WHOLE assembled body.
+    // Mesoscope SKELETON body (re-design 2026-12-01): only the three mounts the
+    // tilted, external-chip setup actually needs -- Z-focus MOTOR, OBJECTIVE and
+    // CONDENSER -- plus the Z casing and the turntable mount plate. The whole X/Y
+    // wall box and inner base plate are gone (no sample stage, no enclosure).
+    //   * complete_z_actuator() -> Z-motor lugs + objective dovetail mount +
+    //     Z flexures/struts/actuator column.
+    //   * z_axis_casing(condenser_mount=true) -> casing around the struts + the
+    //     condenser/illumination dovetail arm, carried on an add_hull_base foot.
+    //   * z_motor_face_mount_plate -> flat stand/turntable mount plate on the
+    //     Z-motor face (its four M3 captive-nut holes are cut from the whole body).
+    // version_string is no longer stamped: the logos lived on the removed walls.
     difference(){
         union(){
-            difference(){
-                internal_xy_structure(params);
-                z_axis_casing_cutouts(params);
+            add_hull_base(microscope_base_t()){
+                z_axis_casing(params, condenser_mount=true);
             }
-
-            //z axis - Only the actuator column is housed at this point.
             complete_z_actuator(params);
-
-            difference(){
-                mesoscope_walls_and_z_casing(params);
-                body_logos(params, version_string);
-            }
-
-            // Flat stand-mount plate on the Z-motor face (re-design 2026-11-25).
             z_motor_face_mount_plate_solid(params);
         }
+        z_axis_casing_cutouts(params);
         z_motor_face_mount_plate_holes(params);
     }
 }

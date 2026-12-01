@@ -1,9 +1,13 @@
-# Mesoscope main body (Z-focus only)
+# Mesoscope main body (bare motor/objective/condenser skeleton)
 
 OpenSCAD override of the OpenFlexure `main_body` for the rail mount
 (`docs/RAIL_MOUNT_CONCEPT.md`). In the tilted setup the sample chips hang
 externally from the bridge, so the microscope's own X/Y stage is never used.
-This variant removes it.
+An earlier revision already removed that stage; the skeleton re-design
+(2026-12-01) goes further and strips the whole enclosure too. The body now
+holds only the three mounts the external-chip setup actually needs — the
+Z-focus **motor**, the **objective**, and the **condenser** — plus the Z casing
+and the turntable mount plate. The X/Y wall box and inner base plate are gone.
 
 ## Files
 
@@ -33,17 +37,36 @@ This variant removes it.
   onto the turntable Befestigungsebene adapter; no real part bolts to the base lugs
   (the rail mount is massing on a generic adapter). Module definition kept (stand lib
   `use`s it); only the call in `mesoscope_walls_and_z_casing` was dropped.
+- `internal_xy_structure` — the inner wall + base plate with the central optics
+  cut-out (skeleton re-design 2026-12-01). It only existed to close the X/Y stage
+  cavity; with no stage and no enclosure there is nothing to wall in. Module
+  definition kept (upstream scenes still `use` it); the call in `main_body()` was
+  dropped.
+- outer walls (`wall_inside/outside_xy_actuators`, `wall_between_actuators`) and the
+  gap-filling `mesoscope_actuator_stub_wall` — the whole enclosure box (2026-12-01).
+  The three mounts carry themselves on the `z_axis_casing` tube, so the box was dead
+  weight. Dropped via `mesoscope_walls_and_z_casing` no longer being called.
+- `body_logos` / version string (2026-12-01) — the logos lived on the now-removed
+  outer walls, so there is no surface left to stamp them on.
 
 ## What is kept
 
-- `complete_z_actuator` + `z_axis_casing` (focus, optics module mount, condenser/illumination dovetail mount)
-- `internal_xy_structure` — inner wall + base with the central optics cut-out
-- outer walls (`wall_inside/outside_xy_actuators`, `wall_between_actuators`) — where the actuator columns stood, a short straight wall segment (`mesoscope_actuator_stub_wall`) closes the gap
-- `z_motor_face_mount_plate` — the flat §9.2 plate on the Z-motor face with four M3 captive-nut holes (the turntable adapter bolts here)
-- logos / version string on the outer walls
+The body is now a bare three-mount skeleton — no enclosure:
+
+- `complete_z_actuator` — the Z-focus mechanism in one module: **Z-motor lugs**,
+  the **objective** (optics module) dovetail mount, and the Z flexures / struts /
+  actuator column.
+- `z_axis_casing(condenser_mount=true)` — the self-contained casing around the
+  z-struts plus the **condenser**/trans-illumination dovetail arm and cable channel.
+- `z_motor_face_mount_plate` — the flat §9.2 plate on the Z-motor face with four M3
+  captive-nut holes (the turntable adapter bolts here); fuses to the motor-lug/casing
+  material that `complete_z_actuator` supplies.
+- `add_hull_base` foot — a printable base skirt under the casing (stabilised further
+  by the entry file's `exterior_brim`).
 
 Removing the X/Y flexures also removes the X/Y gravity-sag risk of the tilted
-microscope (RAIL_MOUNT_CONCEPT §5); only the Z flexure remains.
+microscope (RAIL_MOUNT_CONCEPT §5); only the Z flexure remains. The skeleton relies
+on the `z_axis_casing` tube for stiffness (no extra stiffening webs, by design).
 
 ## Build
 
@@ -64,5 +87,6 @@ render the reduced body once `rendered_main_body.stl` is regenerated.
 - The Sangaboard stays for now (decision 2026-09-03); X/Y motor outputs are
   simply unused. `ofm_config.json.j2` still declares a 3-axis stage — OK for
   now, the X/Y axes just have nothing attached.
-- Test print pending. Check that the stub walls and the front lugs print
-  cleanly without the actuator columns behind them.
+- Test print pending. Check that the bare casing + objective dovetail print
+  cleanly on the `add_hull_base` foot / `exterior_brim`, and that the thin
+  skeleton is rigid enough in hand before trusting it on the cantilevered mount.

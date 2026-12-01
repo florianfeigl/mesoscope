@@ -49,8 +49,12 @@
 // (resting) face at native Z = 0, body top at native Z = 63. microscope()
 // tilts it with rotate([-90,0,0]) so native +Z -> world +Y (horizontal radial):
 //   world_x = native_x,  world_y = native_z - pivot_y,  world_z = oa_z - native_y.
-//  * Body bounding box (native coords): X -60.57..60.56, Y -33.16..88.32,
+//  * Body bounding box (native coords): X -42.01..42.01, Y 9.30..88.32,
 //    Z 0..63. Optical axis at native (x=0, y=0) (the optics is symmetric there).
+//    (Skeleton re-design 2026-12-01 dropped the X/Y wall box: X shrank from
+//    +-60.57 to +-42.01 and the native-Y floor rose from -33.16 to 9.30; the
+//    Z range, swept radius and objective reach below are UNCHANGED because the
+//    casing top, condenser arm and objective dovetail are fixed by the Z geometry.)
 //  * Sample plane at native Z = 75 (upstream sample_z); stock objective tip at
 //    native Z ~= 71.65 (sample_z - 3.35 mm working distance) -> model_front_y.
 //  * Swept radius about the model origin (pivot_y = 0) = max sqrt(x^2+z^2) =
