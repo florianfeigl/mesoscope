@@ -28,8 +28,9 @@
 //     screw bosses may reach past y = 12.
 //   * cut-outs: motor can (d=29) and wire cover (connector), as the tidy.
 // Unlike the tidy (1.5 mm under the screw heads) the plate is full plate_t
-// thick everywhere, so it is stiff enough to carry the body: use M4 self-tap
-// screws ~plate_t + 0.8 (tab) + 6 long, i.e. M4x14/16 instead of the stock ones.
+// thick everywhere, so it is stiff enough to carry the body: use M3 screws,
+// self-tapping into the body's selftap holes (r 1.3 trylinder), ~plate_t + 0.8
+// (tab) + 6 long, i.e. M3x14/16.
 //
 // Modelled in WORLD / turntable-scene coordinates (body placed with
 // translate([0, -pivot_y, oa_z]) rotate([-90, 0, 0]), as in
@@ -55,7 +56,7 @@ stand_top = 131;    // world z of the upright stand top
 
 // --- plate parameters ---
 plate_t    = 6;     // plate thickness (upstream cable tidy height)
-m4_clear_d = 4.5;   // M4 clearance through the plate (as the tidy)
+m3_screw_clear_d = 3.4;   // M3 clearance through the plate
 motor_d    = 29;    // 28BYJ-48 can (d=28) + Spiel (as the tidy)
 conn_box   = [20, 100];  // wire-cover cut-out: x width, y reach from y=-6 (as the tidy)
 
@@ -106,7 +107,7 @@ module mount_plate(){
         // the two Z-motor screws
         for (sx = [-0.5, 0.5])
             translate([sx * screw_sep, 12, -1])
-                cylinder(d = m4_clear_d, h = plate_t + 2, $fn = 24);
+                cylinder(d = m3_screw_clear_d, h = plate_t + 2, $fn = 24);
     }
 }
 
