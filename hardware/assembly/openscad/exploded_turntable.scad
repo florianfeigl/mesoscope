@@ -11,7 +11,7 @@
 // (dovetail arm + condenser) rides on the body head.
 //   base plate -> slewing hub/bearing -> rotating platform
 //     -> UPRIGHT microscope stand + electronics drawer
-//     -> printable Befestigungsebene adapter (tilted §9.2 face, Z-motor Aussparung)
+//     -> printable Befestigungsebene adapter (Bodenplatte + Aufhängung on the Z-motor screws)
 //     -> tilted microscope (+ counterweight + OpenFlexure illumination module)
 //     -> fixed central group (column + hub cap + raised ring board)
 //     -> bioreactor chips hanging inward (every station).

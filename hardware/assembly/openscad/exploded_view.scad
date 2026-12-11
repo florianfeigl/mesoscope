@@ -5,7 +5,7 @@
 // cut of exploded_turntable.scad), dropping the old vertical/upright stack and
 // its placeholder LED. Exploded bottom -> top along +Z:
 //   upright microscope stand (+ electronics drawer: Pi 5 + AI HAT+ + Sangaboard)
-//     -> printable Befestigungsebene adapter (tilted §9.2 face, Z-motor Aussparung)
+//     -> printable Befestigungsebene adapter (Bodenplatte + Aufhängung on the Z-motor screws)
 //     -> body tilted 90 deg (+ optics module + objective)
 //     -> stock OpenFlexure illumination module (dovetail + condenser) bracketing
 //        the sample plane for trans-illumination (light outside, objective inside).

@@ -648,25 +648,36 @@ now in the draft:
   **houses the electronics drawer** (Pi 5 + AI HAT+ + Sangaboard) — the same stand
   used in the upright build. On the stand top sits a **separate printable
   "Befestigungsebene" adapter** (`turntable_mount_plate_mesoscope.stl`,
-  `build_mount_plate.sh`): a wedge whose **horizontal bolt flange**
-  (`bracket_t = 8 mm`) bolts to the stand **exactly like a microscope would** —
-  four vertical M3 on the stand's own `base_mounting_holes` lug pattern, the flange
-  dropping into the stand's top opening and resting on the **mounting-lug tops**
-  (`stand_top − microscope_depth = 128`), the screws going straight down into the
-  stand's **captive nut traps**. The four bolt pads sit **outside the wedge
-  footprint** (central spine `|x| < 37.7`) so the heads stay reachable from above.
-  Its **tilted top face** is **coplanar with the body's §9.2 Z-motor mount
-  plane**, carrying the compact §9.2 M3 pattern (`mount_plate_dx/dy = 26/22`) that
-  bolts **up into the body's captive §9.2 nuts**. Both joints are real screw
-  connections with a cap counterbore on the adapter's outer face. A
-  central **Aussparung** (`pocket_r = 21 mm`, sized to the body
-  `motor_clear_r = 20` + Spiel) lets the body's baked-in **28BYJ-48 Z-motor
-  protrude forward-and-down** through the adapter into the open stand shell — the
-  reason the body keeps its tilted pose (optical axis horizontal) and the mounting
-  plane is **not horizontal** but ~66° off horizontal (= the §9.2 face). The
-  adapter is single-sourced from the body's own `z_motor_mount_plane` /
-  `z_motor_face_mount_plate_positions` modules, so its bolt holes + motor bore
-  **co-register with the printed body by construction**. Height cascade unchanged
+  `build_mount_plate.sh`), **re-designed 2026-12-11** as one print of three
+  pieces:
+  (1) **Aufhängung** — a plate fitted to the Z-motor's **own two mounting screws
+  in place of the front (Z) cable tidy**. Frame and outline come straight from
+  upstream (`z_cable_tidy_frame(params, z_extra = motor_bracket_h())`,
+  `cable_tidy_body(h, curve_both = true)` in `cable_tidies.scad`): it lies on the
+  motor tabs / the body's Z cable-housing top under the screw heads, screws at
+  `[±17.5, 12]`, with the tidy's motor-can (Ø29) and wire-cover cut-outs. Unlike
+  the tidy (1.5 mm under the heads) it is a full **6 mm** thick → M4×14/16
+  self-tap screws. Its front edge is cut back to the screw line: the printed body
+  has its own wall rising outward of the tab plane from ~r 4.5 around each screw,
+  so only the tidy's d = 8 screw bosses may reach past it.
+  (2) **Bodenplatte** — a horizontal **bolt flange** (`bracket_t = 8 mm`) that
+  bolts to the stand **exactly like a microscope would**: four vertical M3 on the
+  stand's own `base_mounting_holes` lug pattern, dropping into the stand's top
+  opening and resting on the **mounting-lug tops** (`stand_top − microscope_depth
+  = 128`), screws straight down into the stand's **captive nut traps**, cap-head
+  counterbores on top.
+  (3) **Steg** — the Aufhängung's lower cross-bar (bottom of the U) ends only
+  ~2.5 mm above the Bodenplatte with no body material beneath, so it is hulled
+  straight down onto it.
+  Checked against the STLs: no overlap with the body (only flush contact on the
+  cable-housing top, as the tidy), the 28BYJ-48 can (Ø28 × 19) + wire cover, the
+  screw heads + 40 mm driver access along the motor axis, or the stand (flush on
+  the lug tops). The body hangs on the two motor screws through the 6 mm U-arms;
+  if that proves too soft, side ribs from the Steg up under the screw bosses fit.
+  The earlier versions are dropped: the tilted wedge coplanar with the ~66° motor
+  flange (its r = 6 ears collided with the body wall around the screws) and a
+  cradle/Formsitz under the whole body.
+  Height cascade unchanged
   (`rest_z = stand_top + bracket_t = 139`, `oa_z = rest_z − model_base_dz ≈
   229.8 mm`). In `exploded_turntable.scad` the stand + drawer are the **real STLs**
   (`microscope_stand_mesoscope.stl`, `electronics_drawer_mesoscope.stl`) and the
@@ -734,6 +745,11 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       body on a §9.2-coplanar tilted face and passes the protruding 28BYJ-48
       Z-motor through a central Aussparung into the open stand shell. Single-sourced
       from the body's own §9.2 mount modules (co-registers by construction).
+- [x] **Adapter re-designed (2026-12-11)** (§9.3): Aufhängung in place of the front
+      cable tidy (upstream `z_cable_tidy_frame` + `cable_tidy_body`, on the Z-motor's
+      own screws) + horizontal Bodenplatte on the stand (4× M3) + short Steg;
+      collision-checked against body, motor and stand STLs.
+- [ ] Print + test-fit the adapter; stiffen the U-arms (ribs) if the body sags.
 - [ ] Confirm the **real CoG** in the tilted pose → size the counterweight (lever
       grows at `pivot_y = −32`).
 - [ ] Rotary drive choice (slewing ring + stepper/worm) sized for the cantilever

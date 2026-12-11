@@ -634,10 +634,10 @@ module mesoscope_walls_and_z_casing(params){
 // TURNTABLE/RAIL MOUNT — motor-flange placement frame
 //
 // The turntable adapter (turntable_mount_plate_mesoscope.scad) bolts to the
-// body via the Z-motor's OWN two screws (the cable-tidy pair), so the body no
-// longer carries a stand flange. All that remains here is the placement frame
-// below, which the adapter `use`s (via build_mount_plate.sh copying this file
-// into the clone) to seat its ears on the motor-flange plane:
+// body via the Z-motor's OWN two screws, in place of the front cable tidy, so
+// the body carries no stand flange. The adapter places itself with upstream
+// z_cable_tidy_frame(); the motor-lug placement frame below is kept for
+// reference (no current user):
 //   translate_y(z_nut_y) -> rotate(180) -> rotate_x(-z_actuator_tilt) -> rotate(180)
 
 module z_motor_mount_plane(params){

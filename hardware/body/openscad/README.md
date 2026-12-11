@@ -33,8 +33,8 @@ and the turntable mount plate. The X/Y wall box and inner base plate are gone.
   the body. The module definition is kept (the stand lib still `use`s it); only the
   call in `internal_xy_structure` was dropped.
 - `mounting_hole_lugs` — the four M3 XY-side base lugs (2026-11-29). In the tilted
-  pose the body mounts on its **Z-motor face** (the §9.2 `z_motor_face_mount_plate`)
-  onto the turntable Befestigungsebene adapter; no real part bolts to the base lugs
+  pose the body hangs on the turntable Befestigungsebene adapter via the
+  **Z-motor's own two screws** (in place of the front cable tidy); no real part bolts to the base lugs
   (the rail mount is massing on a generic adapter). Module definition kept (stand lib
   `use`s it); only the call in `mesoscope_walls_and_z_casing` was dropped.
 - `internal_xy_structure` — the inner wall + base plate with the central optics

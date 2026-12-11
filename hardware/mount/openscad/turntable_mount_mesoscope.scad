@@ -12,16 +12,12 @@
 //       turntable platform, housing the Pi 5 + AI HAT+ + Sangaboard electronics
 //       drawer and rising by the stand height (~91 mm) so the drawer fits. A
 //       SEPARATE PRINTABLE "Befestigungsebene" ADAPTER
-//       (turntable_mount_plate_mesoscope.stl) sits on the stand top: a wedge
-//       whose horizontal base bolts to the stand and whose TILTED top face is
-//       coplanar with the body's Z-motor mount plane, carrying two screw EARS
-//       bolted to the Z-motor's OWN two screws (motor_screw_pos = [±17.5,-12.2],
-//       the old cable-tidy pair). The body keeps its tilted pose (optical axis
-//       horizontal); its baked-in 28BYJ-48 Z-motor protrudes forward-and-down
-//       through a central AUSSPARUNG in the adapter into the open stand shell.
-//       The adapter is single-sourced from the body's own mount modules so the
-//       bolt holes + motor bore co-register with the printed body BY
-//       CONSTRUCTION.
+//       (turntable_mount_plate_mesoscope.stl) sits on the stand top (REVISED
+//       2026-12-11): a horizontal BODENPLATTE bolted to the stand (4x M3), a
+//       short STEG, and an AUFHÄNGUNG plate fitted to the Z-motor's OWN two
+//       screws IN PLACE OF the front cable tidy (upstream z_cable_tidy_frame +
+//       cable_tidy_body), so it co-registers with the printed body BY
+//       CONSTRUCTION. The body keeps its tilted pose (optical axis horizontal).
 //   (2) The ring is carried from a true CENTRAL COLUMN on the yaw axis
 //       (cap + spokes), NOT an off-centre service mast. To open a clear zone
 //       on the axis for that column, the YAW AXIS IS MOVED BEHIND THE BODY
@@ -91,7 +87,7 @@ $fn = 64;
 // ===================== MICROSCOPE MODEL =====================
 // The body is the Z-focus-only mesoscope body (main_body_mesoscope.stl), built
 // from the SAME body modules the adapter is single-sourced from, so it mounts
-// on the adapter's motor-screw ears BY CONSTRUCTION (see microscope() below). It is a
+// on the adapter's Aufhängung (Z-motor screws) BY CONSTRUCTION (see microscope() below). It is a
 // NATIVE (upright) body STL: optical axis = body +Z. The scene tilts it into
 // the horizontal-optical-axis pose with the body's own mount-plane transform.
 // Earlier drafts used complete_microscope_rms.stl, a PRE-TILTED full RMS
@@ -144,7 +140,7 @@ hub_top   = 40;    // z of the rotating turntable platform top
 // electronics drawer (Pi 5 + AI HAT+ + Sangaboard). stand_h = the real upstream
 // stand height (microscope_stand_height for the Pi 5 / AI-HAT stack). A
 // separate printable Befestigungsebene ADAPTER (bracket_t thick at its base)
-// sits on the stand top and carries the tilted body on its motor-screw ears.
+// sits on the stand top and carries the tilted body on the Z-motor screws.
 stand_h   = 91;    // platform top -> stand top (real upstream stand height)
 bracket_t = 8;     // adapter base-slab thickness on the stand top
 stand_top = hub_top + stand_h;         // world z of the stand top (131)
@@ -175,10 +171,9 @@ cap_h       = 12;
 spoke_w     = 14;                       // spoke bar width (tangential)
 spoke_h     = 10;                       // spoke bar thickness (vertical)
 
-// The Z-motor-screw ear mount (M4 into the motor's own two screws) is carried
-// by the separate printable Befestigungsebene adapter
-// (turntable_mount_plate_mesoscope.stl), single-sourced from the body's own
-// motor modules — see build_mount_plate.sh.
+// The body hangs on the separate printable Befestigungsebene adapter
+// (turntable_mount_plate_mesoscope.stl) via the Z-motor's own two screws, in
+// place of the front cable tidy — see build_mount_plate.sh.
 
 // Head-mounted illumination: the STOCK OpenFlexure condenser module, clipped
 // straight into the body's own female illumination dovetail (NO custom arm). It
@@ -242,9 +237,9 @@ module microscope_stand(theta) {
         color([0.62,0.42,0.28])
             translate([0, -pivot_y, hub_top])
                 import("../../stl/models/microscope_stand_mesoscope.stl", convexity=6);
-        // printable Befestigungsebene adapter: horizontal base on the stand top,
-        // tilted motor-screw-ear top carrying the body, central Aussparung for the
-        // protruding Z-motor. Modelled in world coords -> import as-is.
+        // printable Befestigungsebene adapter: Bodenplatte on the stand top, Steg,
+        // Aufhängung on the Z-motor screws (in place of the front cable tidy).
+        // Modelled in world coords -> import as-is.
         color([0.90,0.60,0.30]) import("../../stl/models/turntable_mount_plate_mesoscope.stl", convexity=8);
         // massed electronics drawer inside the stand: Pi 5 / AI HAT+ /
         // Sangaboard slabs (same sizes/colours as exploded_view.scad), stacked
@@ -259,10 +254,9 @@ module microscope_stand(theta) {
 module microscope(theta) {
     // NATIVE body STL (optical axis = body +Z). rotate([-90,0,0]) tilts it into
     // the horizontal-optical-axis pose (native +Z -> world +Y), the SAME frame
-    // the adapter builds its motor-flange plane in (on_mount_face does
-    // translate([0,-pivot_y,oa_z]) rotate([-90,0,0]) z_motor_mount_plane). The
-    // body's 28BYJ-48 Z-motor (and its own two screws) is baked into this STL,
-    // so the adapter's ears seat on those screws BY CONSTRUCTION. The HQ optics module + stock RMS
+    // the adapter places its Aufhängung in (in_tidy_frame does
+    // translate([0,-pivot_y,oa_z]) rotate([-90,0,0]) z_cable_tidy_frame), so it
+    // seats on the Z-motor's own two screws BY CONSTRUCTION. The HQ optics module + stock RMS
     // objective share the body STL frame (same place as in exploded_view.scad),
     // so the objective reaches along +native-Z toward the chip window at R_tip.
     rotate([0,0,theta])

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Build the mesoscope turntable mount plate STL — the printable "Befestigungsebene"
-# adapter that sits on the upright electronics stand and carries the tilted body,
-# bolted to the Z-motor's own two screws via two ears, with a central Aussparung
-# for the 28BYJ-48 (the adapter replaces the cable tidies on those screws).
+# Build the mesoscope turntable mount plate STL — the printable "Befestigungsebene".
+# Aufhängung (a plate fitted to the Z-motor's own two screws IN PLACE OF the front
+# (Z) cable tidy; outline + frame from upstream cable_tidies.scad /
+# z_cable_tidy_frame) joined by a short web to a horizontal Bodenplatte that
+# bolts onto the mesoscope stand (4x M3 on the stand's base_mounting_holes).
 #
 # Prerequisites:
 #   - OpenSCAD >= 2021.01 installed and in PATH
 #   - openflexure-microscope repo cloned at UPSTREAM_DIR
 #     (hq_camera branch, git lfs pulled)
 #
-# The adapter REUSES the body motor-flange modules (z_motor_mount_plane,
-# motor_screw_pos/motor_shaft_pos), so the body override
-# (main_body_structure_mesoscope.scad) is copied into the clone before rendering
-# (same single-source rationale as build_body.sh). Same override pattern as
+# The plate `use`s upstream cable_tidies.scad + libs/z_axis.scad; the body
+# override (main_body_structure_mesoscope.scad) is still copied into the clone so
+# the libs match the printed mesoscope body. Same override pattern as
 # build_stand.sh / build_optics.sh.
 #
 # Usage:
@@ -41,7 +41,7 @@ if [ ! -d "${UPSTREAM_DIR}/openscad/libs" ]; then
     exit 1
 fi
 
-# reused §9.2 mount-plate modules (mount_plate_dx/dy, base_mounting_holes, ...)
+# body override, so the libs match the printed mesoscope body
 cp "${BODY_DIR}/main_body_structure_mesoscope.scad" "${UPSTREAM_DIR}/openscad/libs/main_body_structure.scad"
 # the adapter entry file
 cp "${SCRIPT_DIR}/turntable_mount_plate_mesoscope.scad" "${UPSTREAM_DIR}/openscad/turntable_mount_plate.scad"
