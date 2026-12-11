@@ -28,9 +28,12 @@
 //     screw bosses may reach past y = 12.
 //   * cut-outs: motor can (d=29) and wire cover (connector), as the tidy.
 // Unlike the tidy (1.5 mm under the screw heads) the plate is full plate_t
-// thick everywhere, so it is stiff enough to carry the body: use M3 screws,
-// self-tapping into the body's selftap holes (r 1.3 trylinder), ~plate_t + 0.8
-// (tab) + 6 long, i.e. M3x14/16.
+// thick everywhere, so it is stiff enough to carry the body: M3 screws,
+// self-tapping into the body's selftap holes (r 1.3 trylinder). NOTE: those are
+// upstream m4_selftap_hole, i.e. the original construction is laid out for M4;
+// M3 is still being tested (see RAIL_MOUNT_CONCEPT.md checklist). The heads sit
+// in a screw_cbore_h deep counterbore, leaving plate_t - screw_cbore_h = 3 mm
+// under the head, so M3x10 reaches (3 + 0.8 tab + ~6 into the body).
 //
 // Modelled in WORLD / turntable-scene coordinates (body placed with
 // translate([0, -pivot_y, oa_z]) rotate([-90, 0, 0]), as in
@@ -57,6 +60,8 @@ stand_top = 131;    // world z of the upright stand top
 // --- plate parameters ---
 plate_t    = 6;     // plate thickness (upstream cable tidy height)
 m3_screw_clear_d = 3.4;   // M3 clearance through the plate
+screw_cbore_d    = 6.4;   // counterbore for the M3 head (d 5.5); opens into the can cut-out (tangent at 6.0 = non-manifold)
+screw_cbore_h    = 3;     // counterbore depth -> 3 mm under the head, M3x10
 motor_d    = 29;    // 28BYJ-48 can (d=28) + Spiel (as the tidy)
 conn_box   = [20, 100];  // wire-cover cut-out: x width, y reach from y=-6 (as the tidy)
 
@@ -108,6 +113,10 @@ module mount_plate(){
         for (sx = [-0.5, 0.5])
             translate([sx * screw_sep, 12, -1])
                 cylinder(d = m3_screw_clear_d, h = plate_t + 2, $fn = 24);
+        // head counterbores (head side = top, z = plate_t)
+        for (sx = [-0.5, 0.5])
+            translate([sx * screw_sep, 12, plate_t - screw_cbore_h])
+                cylinder(d = screw_cbore_d, h = screw_cbore_h + 1, $fn = 32);
     }
 }
 

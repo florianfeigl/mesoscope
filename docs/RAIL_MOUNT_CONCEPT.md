@@ -656,8 +656,10 @@ now in the draft:
   `cable_tidy_body(h, curve_both = true)` in `cable_tidies.scad`): it lies on the
   motor tabs / the body's Z cable-housing top under the screw heads, screws at
   `[±17.5, 12]`, with the tidy's motor-can (Ø29) and wire-cover cut-outs. Unlike
-  the tidy (1.5 mm under the heads) it is a full **6 mm** thick → M3×14/16
-  screws, self-tapping into the body's selftap holes. Its front edge is cut back to the screw line: the printed body
+  the tidy (1.5 mm under the heads) it is a full **6 mm** thick; the heads sit in a 3 mm counterbore (Ø6.4), so **M3×10**
+  screws, self-tapping into the body's selftap holes (upstream `m4_selftap_hole`,
+  i.e. the original construction is laid out for **M4**; whether M3 holds there is
+  still being tested). Its front edge is cut back to the screw line: the printed body
   has its own wall rising outward of the tab plane from ~r 4.5 around each screw,
   so only the tidy's d = 8 screw bosses may reach past it.
   (2) **Bodenplatte** — a horizontal **bolt flange** (`bracket_t = 8 mm`) that
@@ -750,6 +752,9 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       own screws) + horizontal Bodenplatte on the stand (4× M3) + short Steg;
       collision-checked against body, motor and stand STLs.
 - [ ] Print + test-fit the adapter; stiffen the U-arms (ribs) if the body sags.
+- [ ] Test M3×10 in the body's motor-screw holes: the original construction is
+      laid out for M4 (`m4_selftap_hole`); if M3 does not hold, go back to M4
+      (plate hole 4.5, counterbore ~Ø8.4 → needs larger bosses).
 - [ ] Confirm the **real CoG** in the tilted pose → size the counterweight (lever
       grows at `pivot_y = −32`).
 - [ ] Rotary drive choice (slewing ring + stepper/worm) sized for the cantilever
