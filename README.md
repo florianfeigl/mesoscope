@@ -451,13 +451,6 @@ HQ Camera (IMX477) ──CSI──▶ picamera2 / OpenFlexure server ──▶ c
 | Mask decoding, NMS, tracking | Pi 5 CPU | Planned |
 | Metrics + storage | Pi 5 CPU | Planned |
 
-## Notes
-- **Meetings:** Jour fixe is usually Tuesday 10:00 AM.
-
-### Suppliers
-- Praxisdienst: [https://www.praxisdienst.com/de-de]
-- FluidControl: [https://www.fluidcontrolproducts.com/]
-
 ## License
 
 This repository is multi-licensed per component type, declared machine-readably
