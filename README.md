@@ -79,79 +79,126 @@ microscope (Raspberry Pi 5 + Hailo-8 NPU + HQ Camera, OpenFlexure stack).
 | Disk | 11 GB used / 117 GB total (10%) |
 | Swap | 0 B used |
 
-### Phase 5: OpenFlexure Microscope Build
+### Phase 5: Mesoscope Build (tilted Z-only OpenFlexure on a turntable)
 
 > **Optics design:** See [`hardware/optics/OPTICS_MODULE.md`](hardware/optics/OPTICS_MODULE.md)
 > for the full optical calculation — tube lens selection, sensor-to-lens distance,
-> C-mount offset, and printed module dimensions for the IMX477 + scraped ≤10x objective.
+> C-mount offset, and printed module dimensions for the IMX477 + ≤10x objective.
+>
+> **Mechanics:** See [`docs/RAIL_MOUNT_CONCEPT.md`](docs/RAIL_MOUNT_CONCEPT.md) §9 — the
+> microscope is tilted 90° (optical axis horizontal) and rotates on a central turntable
+> (Drehteller) from chip to chip; the chips hang from a fixed ring above it.
 
 - [ ] **Hardware Procurement**
-    - [x] Pi HQ Camera (IMX477, C-mount) -- acquired, currently mounted on conventional microscope
-    - [x] Scraped objective ≤10x (finite conjugate 160 mm) -- sourced from existing microscopes
-    - [x] Tube lens 125 mm + 150 mm achromatic doublet (12.7mm dia) — acquired 2026-06-20
-    - [ ] Sangaboard v0.5 motor controller
-    - [ ] 3x 28BYJ-48 stepper motors -- acquired
+    - [x] Pi HQ Camera (IMX477, C-mount)
+    - [x] Objective: ZEISS Plan-Neofluar 10×/0.30 (160 mm finite conjugate)
+    - [x] Tube lens 125 mm + 150 mm achromatic doublet (12.7 mm dia) — acquired 2026-06-20
+    - [x] 3× 28BYJ-48 stepper motors + ULN2003 boards (1 used for Z focus)
+    - [x] TMC2209 stepstick (bought for the rail axis; turntable drive still open)
+    - [ ] Arduino Nano (DIY Sangaboard) for the Z motor
+    - [ ] Turntable drive (motor + transmission) — not designed yet
 - [ ] **3D Printing**
     - [x] Verify objective type (160 mm finite conjugate) and parfocal distance (see OPTICS_MODULE.md)
     - [x] Clone OpenFlexure repo (`hq_camera` branch) and set `CAMERA = "picamera_hq"` + tube lens params
     - [x] Generate custom optics module STLs with OpenSCAD (125mm and 150mm variants)
-    - [ ] Print all parts (see `hardware/PRINT_CHECKLIST.md`)
+    - [x] Print optics module (`optics_hq_125_rms_threaded`, PETG) and electronics drawer
+    - [x] Z-only main body (XY stage + enclosure removed) — STL generated
+    - [x] Befestigungsebene adapter (stand ↔ Z-motor screws) — STL generated (2026-12-11)
+    - [x] Turntable carousel parts (base, hub, platform, column, ring) — STLs generated
+    - [ ] Print + test-fit body, stand, adapter (M3×10 in the M4-designed motor holes still to be tested)
+    - [ ] Print carousel parts
     - [ ] Assemble optics module with tube lens and IMX477
 - [ ] **Assembly & Calibration**
-    - [ ] Assemble OpenFlexure with HQ Camera + scraped objective
+    - [ ] Assemble the tilted mesoscope (stand + drawer → adapter → body + optics + condenser)
+    - [ ] Confirm the centre of gravity in the tilted pose → size the counterweight
     - [ ] Integrate with Ansible-deployed software stack
     - [ ] Calibrate flat-field correction and lens shading
-    - [ ] Test motorised stage control via OpenFlexure web UI
+    - [ ] Test Z focus + turntable stepping via OpenFlexure web UI
+
+### Exploded views
+
+Rendered from [`hardware/assembly/`](hardware/assembly/README.md) (`build_exploded.sh turntable`).
+
+| Mesoscope instrument — exploded | Mesoscope instrument — assembled |
+|:---:|:---:|
+| ![Mesoscope exploded](hardware/assembly/figures/exploded_mesoscope.png) | ![Mesoscope assembled](hardware/assembly/figures/exploded_mesoscope_assembled.png) |
+| Upright stand with electronics drawer → Befestigungsebene adapter → body tilted 90° with optics module → stock condenser | |
+
+| Turntable (Drehteller) — exploded | Turntable — assembled |
+|:---:|:---:|
+| ![Turntable exploded](hardware/assembly/figures/exploded_turntable.png) | ![Turntable assembled](hardware/assembly/figures/exploded_turntable_assembled.png) |
+| Base → hub → rotating platform → mesoscope → central column with ring and 6 chips hanging inward | |
+
+| Electronics drawer |
+|:---:|
+| ![Electronics drawer](hardware/assembly/figures/exploded_drawer.png) |
+| Drawer → Raspberry Pi 5 → AI HAT+ (Hailo-8) → Sangaboard |
 
 ## Bill of Materials
+
+State 2026-12-14. Prices are estimates; the itemised cost breakdown (with invoice TODOs and
+the comparison against OpenFlexure reference builds) lives in
+[`docs/BOM_COSTS.md`](docs/BOM_COSTS.md). STLs are in `hardware/stl/models/`.
 
 ### Computing & AI
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
-| Raspberry Pi 5 (8GB) | Main computing unit | ~80 EUR | Acquired |
-| AI HAT+ (Hailo-8, 26 TOPS) | PCIe NPU for heavy inference (segmentation, YOLOv8) | ~70 EUR | Acquired |
-| DS3231 RTC Module | Battery-backed real-time clock | ~5 EUR | Acquired |
-| GPIO Stacking Header | Pass-through for RTC under AI HAT | ~3 EUR | Acquired |
-| MicroSD Card (32GB+) | OS and software storage | ~10 EUR | Acquired |
-| USB-C Power Supply (27W) | Official RPi5 PSU | ~15 EUR | Acquired |
+| Raspberry Pi 5 (8GB) | Main computing unit | ~80 EUR | Installed |
+| AI HAT+ (Hailo-8, 26 TOPS) | PCIe NPU for on-device inference (segmentation) | ~70 EUR | Installed |
+| DS3231 RTC Module | Battery-backed real-time clock | ~5 EUR | Installed |
+| GPIO Stacking Header | Pass-through for RTC under AI HAT | ~3 EUR | Installed |
+| MicroSD Card (128GB) | OS and software storage | ~10 EUR | Installed |
+| USB-C Power Supply (27W) | Official RPi5 PSU | ~15 EUR | Installed |
 
 ### Optics & Microscopy
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
-| Pi HQ Camera (IMX477) | C-mount, 12.3 MP sensor -- **primary microscopy camera** | ~35 EUR | Acquired |
-| Scraped ≤10x objective | Finite conjugate 160 mm, sourced from existing microscopes | ~0 EUR | Acquired |
-| Tube lens (125 mm + 150 mm) | Achromatic doublet, 12.7 mm dia | ~15-80 EUR | **Acquired** |
-| 20x RMS Plan Achromat (0.40 NA) | Cell tracking, movement patterns (~0.7 µm resolution) | ~25-80 EUR | Pending |
-| 40x RMS Plan Achromat (0.65 NA) | Subcellular detail, calcification (optional) | ~25-80 EUR | Optional |
+| Pi HQ Camera (IMX477) | C-mount, 12.3 MP sensor — **primary microscopy camera** | ~35 EUR | Installed |
+| ZEISS Plan-Neofluar 10×/0.30 | RMS objective, 160 mm finite conjugate (owned; ~150–350 EUR used) | 0 EUR | Installed |
+| Tube lens f = 125 mm | Achromatic doublet, Ø12.7 mm (Taulab) | ~25 EUR | Installed |
+| Tube lens f = 150 mm | Achromatic doublet, Ø12.7 mm (Taulab) | ~25 EUR | Spare |
+| Condenser lens Ø13 mm f = 5 mm + LED | Stock OpenFlexure trans-illumination | ~3 EUR | Pending |
+| 20x RMS Plan Achromat (0.40 NA) | Cell tracking, movement patterns (~0.7 µm resolution) | ~25-80 EUR | Optional |
+| 40x RMS Plan Achromat (0.65 NA) | Subcellular detail, calcification | ~25-80 EUR | Optional |
 
-### Motorised Stage
+### Motion & Drive
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
-| Arduino Nano (ATmega328p) | Sangaboard-compatible controller (DIY workaround) | ~5 EUR | Pending |
-| 3x ULN2003 Driver Boards | Unipolar stepper drivers (usually bundled with motors) | ~3 EUR | Pending |
-| 3x 28BYJ-48 Stepper Motors | 5V unipolar geared steppers (OpenFlexure standard) | ~5 EUR | Acquired |
-| Jumper Wires (19x) | Wiring between Nano and ULN2003 boards | ~3 EUR | Pending |
-| USB Cable (Mini-B) | Power + serial between RPi5 and Arduino Nano | ~3 EUR | Pending |
+| 28BYJ-48 Stepper Motor | 5V geared stepper — **Z focus** (2 spare from the old XYZ plan) | ~2 EUR | On hand (3×) |
+| ULN2003 Driver Board | Unipolar stepper driver (bundled with the motors) | ~1 EUR | On hand (3×) |
+| Arduino Nano (ATmega328p) | Sangaboard-compatible controller (DIY, same firmware) | ~5 EUR | Pending |
+| Jumper wires + USB cable (Mini-B) | Nano ↔ ULN2003, Pi 5 ↔ Nano | ~6 EUR | Pending |
+| TMC2209 stepstick | Bought for the rail axis; reuse for the turntable drive open | ~4 EUR | On hand |
+| Turntable drive | Stepper + transmission for the Drehteller | — | Not designed yet |
 
-> **Alternative:** Sangaboard v0.3 PCB (~30-40 EUR if available from OpenFlexure vendors).
-> The DIY workaround uses the same firmware and is fully compatible.
+> The XY flexure stage is gone (Z-only body), so only one motor channel is used for the
+> microscope itself. The turntable bearing is a **printed plain bearing** (hub runs on the
+> central column), so no slewing ring or Lazy-Susan is bought.
 
 ### 3D Printed Parts
+| Component (STL) | Description | Est. Price | Status |
+|-----------|-------------|-----------|--------|
+| `main_body_mesoscope` | Z-only body: Z motor + objective + condenser mounts, no XY stage/enclosure | ~1.6 EUR | STL, test print pending |
+| `optics_hq_125_rms_threaded` | Optics module: HQ Camera + 125 mm tube lens + RMS objective | ~0.5 EUR | Printed (PETG) |
+| `optics_hq_150_rms_threaded` | Same for the 150 mm tube lens | ~0.5 EUR | STL (alternative) |
+| `microscope_stand_mesoscope` | Upright stand, houses the electronics drawer | ~2.3 EUR | STL |
+| `electronics_drawer_mesoscope` | Drawer for Pi 5 + AI HAT+ + Sangaboard | ~0.7 EUR | Printed |
+| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter: Bodenplatte on the stand + Aufhängung on the Z-motor screws | — | STL, test print pending |
+| `condenser`, `condenser_lid` | Stock OpenFlexure condenser in the body's illumination dovetail | — | STL |
+| `gear_rad1`, `gear_rad2` | Z-motor gear pair | — | STL |
+| `turntable_{base,hub,platform,column,ring}_mesoscope` | Carousel: base, rotating hub + platform, central column, raised reactor ring | — | STL (no drive yet) |
+
+### Fasteners & Consumables
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
-| OpenFlexure Microscope Body | Main structure with flexure stage | ~5 EUR filament | Ready to print |
-| Optics Module (HQ Camera, 150mm) | Holds objective + HQ Camera + 150mm tube lens | ~2 EUR filament | STL generated |
-| Optics Module (HQ Camera, 125mm) | Holds objective + HQ Camera + 125mm tube lens | ~2 EUR filament | STL generated |
-| Illumination Module | LED illumination (transmission) | ~2 EUR filament | Ready to print |
+| 2× M3×10 | Aufhängung → body (self-tap into the Z-motor screw holes; holes are upstream M4 — fallback M4 if M3 does not hold) | — | Pending |
+| 4× M3 + nuts | Bodenplatte → stand (captive nut traps) | — | Pending |
+| M3×25 hex + brass nut + Viton O-ring | Z actuator (OpenFlexure standard) | ~3 EUR | Pending |
+| M4 bolts + M3 set screws | Carousel bolt circles and radial locks | ~5 EUR | Pending |
 
-### Consumables & Misc
-| Component | Description | Est. Price | Status |
-|-----------|-------------|-----------|--------|
-| M3 Screws/Nuts (assorted) | Assembly hardware | ~5 EUR | Pending |
-| LED + Resistor | Sample illumination | ~2 EUR | Pending |
-| Viton O-rings | Flexure preload (check OpenFlexure BOM) | ~3 EUR | Pending |
-
-> **Estimated total (remaining):** ~110-170 EUR (depending on objective choice)
+> **Estimated total (microscope as built, objective owned):** ≈ 306 EUR — breakdown in
+> [`docs/BOM_COSTS.md`](docs/BOM_COSTS.md). Its §B still prices the superseded linear rail;
+> the turntable costs follow once the drive is chosen.
 
 ### Phase 6: Research & Experimentation
 - [ ] **Incubator Setup (37C)**
@@ -180,45 +227,39 @@ microscope (Raspberry Pi 5 + Hailo-8 NPU + HQ Camera, OpenFlexure stack).
                                    │ CSI
                     ┌──────────────▼──────────────────────┐
                     │      HQ Camera (IMX477, 12MP)       │
-                    │      C-Mount │ 150mm Achromat       │
-                    │      10x/0.25 Objektiv              │
+                    │      C-Mount │ 125mm Achromat       │
+                    │      ZEISS 10x/0.30 Objektiv        │
                     └──────────────┬──────────────────────┘
                                    │
                     ┌──────────────▼──────────────────────┐
-                    │     OpenFlexure Microscope Body     │
-                    │     Sangaboard v5 + 3× 28BYJ-48    │
-                    │     XYZ-Flexure Stage               │
+                    │ OpenFlexure Body (Z-only), 90°      │
+                    │ 1× 28BYJ-48 Z-Fokus (Sangaboard)    │
+                    │ optische Achse horizontal           │
                     └──────────────┬──────────────────────┘
+                                   │  Adapter auf Stand + Elektronik-Schublade
+                                   ▼
+          Drehteller (Yaw-Achse, zentrale Säule) — Kopf rotiert von Station zu Station
                                    │
-                                   │  montiert auf Schlitten
-                                   │
-═══════════════════════╤═══════════▼══════╤══════════════════════════════════
-  Linearschiene        │                  │
-  ═════════════════════╪══════════════════╪═════════════════════════════════▶
-                        │     ← →         │
-                   Antrieb/Motor          │
-═══════════════════════╧══════════════════╧══════════════════════════════════
-          │                    │                    │
-          ▼                    ▼                    ▼
-   ┌─────────────┐      ┌─────────────┐      ┌─────────────┐
-   │             │      │             │      │             │
-   │ {Bioreaktor}│      │ {Bioreaktor}│      │ {Bioreaktor}│
-   │             │      │             │      │             │
-   │  hFOB 1.19  │      │  hFOB 1.19  │      │  hMEC 1    │
-   │  + hMEC 1   │      │  + hMEC 1   │      │  (Kontrolle)│
-   │             │      │             │      │             │
-   └─────────────┘      └─────────────┘      └─────────────┘
-         #1                   #2                   #n
+             ┌─────────────────────┼─────────────────────┐
+             ▼                     ▼                     ▼
+      ┌─────────────┐       ┌─────────────┐       ┌─────────────┐
+      │ {Bioreaktor}│       │ {Bioreaktor}│       │ {Bioreaktor}│
+      │  hFOB 1.19  │       │  hFOB 1.19  │       │   hMEC 1    │
+      │  + hMEC 1   │       │  + hMEC 1   │       │ (Kontrolle) │
+      └─────────────┘       └─────────────┘       └─────────────┘
+            #1                    #2          …          #6
+       Chips hängen am festen Ring über dem Mikroskop, nach innen gewandt
 ```
 
-Das Mikroskop fährt automatisch entlang der Schiene von Bioreaktor zu Bioreaktor,
+Das Mikroskop dreht sich auf dem Drehteller automatisch von Bioreaktor zu Bioreaktor,
 nimmt Bilder auf, und der Hailo-8 läuft on-device Inferenz (Zellzählung,
-Konfluenz, Segmentierung) — ohne externe Recheninfrastruktur.
+Konfluenz, Segmentierung) — ohne externe Recheninfrastruktur. Die Reaktoren stehen
+still; nur das Mikroskop bewegt sich.
 
-> **Nächster Meilenstein — Halterung/Schiene:** Der mechanische Aufbau (Mikroskop
-> um 90° gekippt auf X-Linearschiene + Reaktor-Gerüst in Serie) ist als Konzept in
-> [`docs/RAIL_MOUNT_CONCEPT.md`](docs/RAIL_MOUNT_CONCEPT.md) festgehalten
-> (Geometrie, Schienen-/Antriebsempfehlung, Flexure-Schwerkraftrisiko, offene Punkte).
+> **Mechanik:** Karussell-Konzept (Drehteller, zentrale Säule, angehobener Reaktorring,
+> Adapter am Z-Motor) in [`docs/RAIL_MOUNT_CONCEPT.md`](docs/RAIL_MOUNT_CONCEPT.md) §9;
+> die ursprüngliche Linearschiene (§1–§8) ist dadurch abgelöst. Explosionsansichten
+> siehe [Phase 5](#exploded-views).
 
 ### HQ Camera (IMX477) -- Microscopy
 
@@ -226,7 +267,7 @@ The Pi HQ Camera with C-mount and RMS objectives provides cell-level resolution:
 
 | Objective | Resolution | Use Case |
 |-----------|-----------|----------|
-| ≤10x / ≤0.25 NA | ~1.3 µm | Overview, colony counting |
+| 10x / 0.30 NA (ZEISS Plan-Neofluar, installed) | ~1.1 µm | Overview, colony counting |
 | 20x / 0.40 NA | ~0.7 µm | Cell tracking, movement patterns |
 | 40x / 0.65 NA | ~0.4 µm | Subcellular detail, calcification |
 
@@ -238,7 +279,18 @@ See [`hardware/optics/OPTICS_MODULE.md`](hardware/optics/OPTICS_MODULE.md) for d
 
 The Hailo-8 AI HAT runs compiled HEF models for real-time cell segmentation at the microscope:
 
-- **YOLOv8s-seg**: Cell segmentation (osteoblast, epithelial, calcium classes)
+- **Cell segmentation** (osteoblast, epithelial, calcium classes): YOLO instance
+  segmentation, fine-tuned and compiled to HEF. Candidates with official Hailo-8 HEFs in the
+  Hailo Model Zoo (COCO mask mAP float/HW, FPS batch 1 on Hailo-8):
+
+  | Model | mAP | FPS | Note |
+  |-------|-----|-----|------|
+  | `yolov8s_seg` | 36.6 / 36.4 | 107 | baseline, used by Hailo-apps (post-processing ready) |
+  | `yolov11s_seg` | 37.7 / 37.1 | 91 | slightly more accurate, same Ultralytics training pipeline |
+  | `yolo26s_seg` | 39.5 / 36.3 | 65 | newest; larger quantisation loss, Ultralytics' own Hailo export does not cover it yet |
+
+  Plan: train v8s-seg and 11s-seg on the same CVAT data, compare after HEF quantisation,
+  and keep Cellpose/StarDist as an off-NPU accuracy reference (see `docs/THESIS_ROADMAP.md`).
 - **ByteTrack**: Cell tracking for migration velocity and calcium proximity analysis
 - **Throughput**: 91.5 inf/s at 10.9ms latency (YOLOv8s Pose benchmark)
 
@@ -354,7 +406,7 @@ These run on the Hailo-8 NPU (AI HAT, 26 TOPS) via PCIe for real-time cell analy
 | SCRFD 2.5G | Face Detection | `scrfd_2.5g_h8l.hef` |
 
 > See `ls /usr/share/hailo-models/` for the full list (18 models).
-> The custom cellseg model (YOLOv8s-seg fine-tuned on osteoblast/epithelial/calcium classes)
+> The custom cellseg model (YOLOv8s-seg or YOLO11s-seg fine-tuned on osteoblast/epithelial/calcium classes)
 > will be compiled to HEF and deployed at `model/models/compiled/cellseg.hef`.
 
 ## Inference Test Results
@@ -370,13 +422,35 @@ Throughput: 91.5 inferences/sec
 Latency: 10.9ms avg
 ```
 
-### Architecture
+### Inference pipeline (planned)
+
+The model is not trained yet; the pipeline below is the target design. Only the camera
+path and the Hailo runtime are in place today (benchmark above).
+
 ```
-HQ Camera (IMX477) --> picamera2 streams (OpenFlexure UI)
-                         |
-                         v
-Captured Frame --> Hailo-8 NPU (PCIe, 26 TOPS) --> Output tensors
-                    Heavy: segmentation, pose estimation, custom HEF models
+HQ Camera (IMX477) ──CSI──▶ picamera2 / OpenFlexure server ──▶ captured frame (per station)
+                                                                     │
+                                                    resize / tile to 640×640
+                                                                     ▼
+                                        Hailo-8 NPU (PCIe) — cellseg.hef (YOLO-seg)
+                                                                     │
+                                         boxes + mask coefficients (output tensors)
+                                                                     ▼
+                                CPU (Pi 5): mask decoding + NMS → instance masks
+                                                                     │
+                                                    ByteTrack (across time points)
+                                                                     ▼
+                     per-chip metrics: cell count, confluence, migration speed,
+                     distance to calcification — stored with station + timestamp
+```
+
+| Stage | Runs on | Status |
+|-------|---------|--------|
+| Capture (picamera2, OpenFlexure v3) | Pi 5 CPU / ISP | Working |
+| Segmentation (`cellseg.hef`) | Hailo-8 | Planned — train on CVAT-labelled data, compile with DFC 3.x |
+| Mask decoding, NMS, tracking | Pi 5 CPU | Planned |
+| Metrics + storage | Pi 5 CPU | Planned |
+
 ## Notes
 - **Meetings:** Jour fixe is usually Tuesday 10:00 AM.
 
