@@ -451,6 +451,14 @@ HQ Camera (IMX477) ──CSI──▶ picamera2 / OpenFlexure server ──▶ c
 | Mask decoding, NMS, tracking | Pi 5 CPU | Planned |
 | Metrics + storage | Pi 5 CPU | Planned |
 
+## Suppliers
+
+| Supplier | Parts |
+|----------|-------|
+| [BerryBase](https://www.berrybase.de/) | Raspberry Pi 5, AI HAT+ (Hailo-8), HQ Camera (IMX477), DS3231 RTC, GPIO stacking header, microSD, USB-C PSU |
+| [Taulab](https://taulab.eu/3-openflexure) | 28BYJ-48 stepper motors + ULN2003 boards, achromatic tube lenses f = 125 / 150 mm (06/2026) |
+| Own stock | ZEISS Plan-Neofluar 10×/0.30 objective |
+
 ## License
 
 This repository is multi-licensed per component type, declared machine-readably
