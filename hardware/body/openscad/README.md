@@ -37,6 +37,10 @@ and the turntable mount plate. The X/Y wall box and inner base plate are gone.
   **Z-motor's own two screws** (in place of the front cable tidy); no real part bolts to the base lugs
   (the rail mount is massing on a generic adapter). Module definition kept (stand lib
   `use`s it); only the call in `mesoscope_walls_and_z_casing` was dropped.
+- **Z motor nut traps** (2026-12-15) — ported from current OpenFlexure master:
+  M3 nut trap + side entry slot in each Z motor lug (r 5 lugs), so the 28BYJ-48
+  and the turntable adapter are held with M3×12 into captive nuts (hq_camera only
+  had M4 self-tap holes). Cross-sections match the master `main_body.stl`.
 - **Z cable-housing pockets restored** (2026-12-15) — `main_body()` now subtracts
   `z_cable_housing_cutout()` again, as upstream does. Without it the two wings
   beside the Z motor were solid, leaving no room for the 28BYJ-48's wire cover and

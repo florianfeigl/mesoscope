@@ -684,6 +684,50 @@ module objective_wall_anchor(params){
     }
 }
 
+// Z MOTOR NUT TRAPS (2026-12-15), ported from upstream MASTER (2026-12-14,
+// compact_nut_seat.scad motor_lugs): the hq_camera branch our libs come from
+// mounts the 28BYJ-48 with M4 self-tapping screws into plain lugs; current
+// OpenFlexure has an M3 nut trap with a side entry slot in each lug (nut 9 mm
+// below the lug top, slot_angle 90, chamfered slot exit) and r 5 lug
+// cylinders. The motor (and the Befestigungsebene adapter on the same two
+// screws) is now held with M3 screws (~M3x12) into captive nuts. Same frame as
+// upstream: translate_y(z_nut_y) rotate(180) motor_lugs(angle=180, tilt=-tilt).
+module mesoscope_z_motor_screw_frames(params){
+    h = key_lookup("actuator_h", params) + z_actuator_travel(params);
+    translate_y(z_nut_y(params)) rotate(180)
+        rotate_x(-z_actuator_tilt(params)) rotate(180)
+            reflect_x() translate(motor_screw_pos(h)) children();
+}
+module mesoscope_motor_lug_cylinders(params){
+    // master: r 5 (hq_camera: r 4) -> wall around the nut trap
+    mesoscope_z_motor_screw_frames(params)
+        translate_z(-motor_lug_h()) cylinder(r = 5, h = motor_lug_h());
+}
+module mesoscope_m3_nut_trap(slot_angle = 90, deep_shaft = 3, chamfer_offset = 3.5){
+    // = master m3_nut_trap_with_shaft(slot_angle, deep_shaft, chamfer_offset)
+    // on the hq_camera nut_trap_and_slot (its slot already runs to 999)
+    rotate_z(slot_angle) translate_z(1) union(){
+        nut_trap_and_slot(actuator_nut_size(), actuator_nut_slot_size());
+        translate_z(-deep_shaft) cylinder(r = actuator_shaft_radius(), h = 99, $fn = 16);
+        x_size = actuator_nut_slot_size().x;
+        z_size = actuator_nut_size();
+        translate([-x_size/2, chamfer_offset + 1, 0.1]) hull(){
+            rotate_x(30) cube([x_size, 9, z_size]);
+            cube([x_size, 9, z_size]);
+        }
+    }
+}
+module mesoscope_motor_nut_traps(params){
+    // Upstream cuts the trap from the lug alone; we cut it from the whole body
+    // (the hq_camera casing hull wraps the lugs), so clip the 999 mm entry slot
+    // to r 8 around the screw axis (lug r 5 + the gap it opens into) -- longer,
+    // it slices thin cuts through the casing walls.
+    mesoscope_z_motor_screw_frames(params) intersection(){
+        translate_z(-9) mesoscope_m3_nut_trap(slot_angle = 90, deep_shaft = 3 + tiny(), chamfer_offset = 3.5);
+        translate_z(-30) cylinder(r = 8, h = 60);
+    }
+}
+
 module main_body(params, version_string){
     // Mesoscope body (re-design 2026-12-01, X/Y-remnant removal 2026-12-01): the
     // Z-focus mechanism PLUS the MINIMAL body structure that GROUNDS it -- nothing
@@ -713,6 +757,7 @@ module main_body(params, version_string){
     // NO §9.2 z_motor_face_mount_plate flange: the turntable adapter bolts to the
     // Z-motor's OWN two screws (the cable-tidy pair). version_string is not
     // stamped (the body_logos sat on X/Y-stage faces removed for the mesoscope).
+    difference(){
     union(){
         difference(){
             union(){
@@ -731,5 +776,10 @@ module main_body(params, version_string){
             z_cable_housing_cutout(params);
         }
         complete_z_actuator(params);
+        mesoscope_motor_lug_cylinders(params);
+    }
+    // M3 nut traps + entry slots, cut from the WHOLE body so the casing hull
+    // around the lugs cannot block the slots
+    mesoscope_motor_nut_traps(params);
     }
 }

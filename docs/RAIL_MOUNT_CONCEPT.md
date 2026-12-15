@@ -765,13 +765,13 @@ disc r 22–70 PLA/PLA + radial column load from the cantilever) ~0.45 N·m dry
 ~10 s per 60° station; approach every station from the same side to take up the
 gearbox backlash (~1° / 15.6). Fallback: NEMA17 + TMC2209 on the same bracket.
 
-### 9.6 Adapter tested, back to M4, printed in one piece with the platform (2026-12-15)
+### 9.6 Adapter tested, printed in one piece with the platform (2026-12-15)
 
 The adapter test print fits the body; only the screws had to be **M4** (as the
 upstream `m4_selftap_hole` intends — M3 does not hold). The Aufhängung now has
 Ø4.4 holes and a Ø8.4 × 3 mm counterbore (**M4×10**); the counterbore is wider
 than the Ø8 screw boss, so past the screw line it just takes the boss top off and
-the head bears on the full ring below.
+the head bears on the full ring below. *Superseded the same day by §9.7: M3×12 into captive nuts.*
 
 Since the fit is confirmed, the adapter is **printed as part of the rotating
 platform**: its Bodenplatte merges into the platform top, the 4 M3 inserts and
@@ -784,6 +784,20 @@ disc is `build_carousel.sh platform_disc`). Re-importing an exported adapter
 STL/OFF into the standalone carousel fails in CGAL ("mesh not closed"), hence the
 direct module call. The separate adapter remains (`build_mount_plate.sh adapter`)
 for bench use. Print the platform flat: the Aufhängung rises vertically (z 48–89).
+
+### 9.7 Z motor lugs with captive M3 nuts (2026-12-15)
+
+The hq_camera branch our libs come from mounts the 28BYJ-48 with **M4 self-tapping**
+screws into plain lugs (`m4_selftap_hole`) — that is why the M3 test failed and M4
+"worked" in §9.6. Current OpenFlexure **master** (2026-12-14) instead has an **M3
+nut trap with a side entry slot** in each motor lug (nut 9 mm below the lug top,
+r 5 lugs, chamfered slot exit). The user's reference `main_body.stl` (master) has
+them; ours did not. Ported into `main_body_structure_mesoscope.scad`
+(`mesoscope_motor_lug_cylinders`, `mesoscope_motor_nut_traps`, slot clipped to
+r 8 because it is cut from the whole body); cross-sections match the reference.
+Also restored: the Z cable-housing pockets (`z_cable_housing_cutout`). The
+Aufhängung goes back to **M3** (Ø3.4, Ø6.4 × 3 counterbore): **M3×12 + nut**,
+shared by motor tab and adapter.
 
 ### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
 
@@ -836,7 +850,7 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       own screws) + horizontal Bodenplatte on the stand (4× M3) + short Steg;
       collision-checked against body, motor and stand STLs.
 - [x] Print + test-fit the adapter (2026-12-15): fits; **M3 does not hold** in the
-      body's `m4_selftap_hole` → back to **M4** (§9.6).
+      body's `m4_selftap_hole` → M4 (§9.6), then M3 into captive nuts (§9.7).
 - [x] Adapter integrated into the turntable platform (§9.6).
 - [x] **No stand, drawer housing behind the column, `pivot_y = −75`** (§9.4, 2026-12-15).
 - [ ] Measure the real HQ camera depth behind the C-mount seat (column clearance

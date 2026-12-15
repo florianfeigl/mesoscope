@@ -29,13 +29,12 @@
 //     screw bosses may reach past y = 12.
 //   * cut-outs: motor can (d=29) and wire cover (connector), as the tidy.
 // Unlike the tidy (1.5 mm under the screw heads) the plate is full plate_t
-// thick everywhere, so it is stiff enough to carry the body: M4 screws,
-// self-tapping into the body's upstream m4_selftap_hole (test print 2026-12-15:
-// the adapter fits, M3 does not hold -> M4 as upstream intends). The heads sit
-// in a screw_cbore_h deep counterbore, leaving plate_t - screw_cbore_h = 3 mm
-// under the head, so M4x10 reaches (3 + 0.8 tab + ~6 into the body). The
-// counterbore (d 8.4) is wider than the d 8 screw boss, so past the screw line
-// it simply takes the boss top off; the head bears on the full ring below.
+// thick everywhere, so it is stiff enough to carry the body. Screws: M3x12
+// into CAPTIVE M3 NUTS in the body's motor lugs (nut traps ported from upstream
+// master, 2026-12-15; hq_camera only had M4 self-tap holes -- the test print
+// used M4 because M3 could not self-tap). Heads sit in a screw_cbore_h deep
+// counterbore, leaving plate_t - screw_cbore_h = 3 mm under the head
+// (3 + 0.8 tab + 9 lug down to the nut -> M3x12..14).
 //
 // INTEGRATED (default since 2026-12-15): the adapter is printed as part of the
 // turntable platform -- turntable_platform_integrated_mesoscope.scad calls
@@ -71,9 +70,9 @@ oa_z    = plat_top + adapter_oa_dz;   // world z of the optical axis (149.78)
 integrated = false;  // true: variant printed as part of the platform (no Bodenplatte bolt holes)
 
 plate_t    = 6;     // plate thickness (upstream cable tidy height)
-motor_screw_clear_d = 4.4;   // M4 clearance through the plate (motor tabs + body m4_selftap_hole)
-screw_cbore_d    = 8.4;   // counterbore for the M4 head (cap d 7 / button d 7.6); > boss d 8, opens into the can cut-out
-screw_cbore_h    = 3;     // counterbore depth -> 3 mm under the head, M4x10
+motor_screw_clear_d = 3.4;   // M3 clearance (motor tabs -> captive M3 nuts in the body's lugs, 2026-12-15)
+screw_cbore_d    = 6.4;   // counterbore for the M3 head (d 5.5); opens into the can cut-out (tangent at 6.0 = non-manifold)
+screw_cbore_h    = 3;     // counterbore depth -> 3 mm under the head, M3x12 into the nut
 motor_d    = 29;    // 28BYJ-48 can (d=28) + Spiel (as the tidy)
 conn_box   = [20, 100];  // wire-cover cut-out: x width, y reach from y=-6 (as the tidy)
 
