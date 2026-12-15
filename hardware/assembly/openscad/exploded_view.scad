@@ -4,7 +4,8 @@
 // horizontal-optical-axis pose (the same arrangement as the `mesoscope_only`
 // cut of exploded_turntable.scad), dropping the old vertical/upright stack and
 // its placeholder LED. Exploded bottom -> top along +Z:
-//   upright microscope stand (+ electronics drawer: Pi 5 + AI HAT+ + Sangaboard)
+//   electronics-drawer housing (+ drawer: Pi 5 + AI HAT+ + Sangaboard), which on
+//   the turntable sits behind the central column (no stand since 2026-12-15)
 //     -> printable Befestigungsebene adapter (Bodenplatte + Aufhängung on the Z-motor screws)
 //     -> body tilted 90 deg (+ optics module + objective)
 //     -> stock OpenFlexure illumination module (dovetail + condenser) bracketing
@@ -16,7 +17,7 @@
 // COPIED into the upstream clone's rendering/ directory by build_exploded.sh, so
 // the `use` paths below resolve from that location (same pattern as
 // exploded_turntable.scad). The mount file supplies the tilt transform via
-// microscope()/optical_axis_line(); the stand/drawer/adapter come from our STLs;
+// microscope()/optical_axis_line(); housing/drawer/adapter come from our STLs;
 // the stock condenser is built from the body's own illumination.scad modules.
 
 use <../../../hardware/mount/openscad/turntable_mount_mesoscope.scad>
@@ -42,15 +43,16 @@ label_back = 0;
 show_labels = 1;
 
 // --- mirrored layout parameters (keep in sync with turntable_mount_mesoscope.scad) ---
-oa_z        = 229.78;   // optical axis z (raised with the stand + adapter)
-hub_top     = 40;       // stand base z (= mount hub_top; keeps oa_z consistent)
+oa_z        = 149.78;   // optical axis z (adapter straight on the platform)
+plat_top    = 48;       // platform top z (= mount plat_top; keeps oa_z consistent)
 carousel    = 0;        // microscope pose (points +Y)
-pivot_y     = -32;      // yaw axis behind the body (= mount pivot_y)
+pivot_y     = -75;      // yaw axis behind the body (= mount pivot_y)
 model_top_dz = 47.13;   // body max-Z rel. to optical axis (mirrored)
 
-// --- real stand + drawer + adapter sources (relative to upstream rendering/) ---
+// --- housing + drawer + adapter sources (relative to upstream rendering/) ---
 STL         = "../../../hardware/stl/models/";
-STAND_STL   = str(STL, "microscope_stand_mesoscope.stl");
+HOUSING_STL = str(STL, "turntable_drawer_housing_mesoscope.stl");
+DR_PLACE    = [-(-5.5 + 91) / 2, -103, plat_top + 3];   // drawer frame in world
 DRAWER_STL  = str(STL, "electronics_drawer_mesoscope.stl");
 ADAPTER_STL = str(STL, "turntable_mount_plate_mesoscope.stl");
 params      = render_params();
@@ -59,14 +61,14 @@ params      = render_params();
 pi5_z   = 5.5;
 aihat_z = 18.4;
 sanga_z = 34.2;
-drawer_slide = 90;   // mm the drawer is pulled out of the stand
+drawer_slide = 90;   // mm the drawer is pulled out of its housing (+X)
 
 // explosion offsets (mm, scaled by `explode`), bottom -> top
-ex_stand   = 0;      // upright stand + drawer base
+ex_stand   = 0;      // drawer housing + drawer base
 ex_boards  = 12;     // per-board separation inside the exploded drawer
-ex_bracket = 205;    // printable Befestigungsebene adapter
-ex_scope   = 275;    // tilted body + optics + objective
-ex_illum   = 360;    // stock OpenFlexure illumination module (dovetail + condenser)
+ex_bracket = 90;     // printable Befestigungsebene adapter
+ex_scope   = 170;    // tilted body + optics + objective
+ex_illum   = 250;    // stock OpenFlexure illumination module (dovetail + condenser)
 
 function ez(v) = [0, 0, v * explode];
 
@@ -91,12 +93,12 @@ module body_illumination(theta) {
     }
 }
 
-// Real microscope stand (foot-mount STL) with the pulled-out electronics drawer
-// + board stack inside it.
-module stand_and_drawer() {
-    slide = drawer_slide * explode;
-    coloured_render(stand_colour()) import(STAND_STL, convexity=6);
-    electronics_drawer_frame_xy(params, slide_dist=slide){
+// Electronics-drawer HOUSING behind the central column (world-coord STL) with the
+// real drawer + board stack, pulled out tangentially (+X) when exploded. Drawer
+// placement mirrors turntable_drawer_housing_mesoscope.scad::in_drawer_frame.
+module housing_and_drawer() {
+    coloured_render([0.35, 0.35, 0.40]) import(HOUSING_STL, convexity=6);
+    translate(DR_PLACE + [drawer_slide * explode, 0, 0]) {
         coloured_render(extras_colour()) import(DRAWER_STL, convexity=6);
         inset = electronics_drawer_board_inset();
         // Raspberry Pi 5 (85 x 56 board)
@@ -121,9 +123,8 @@ module stand_and_drawer() {
 }
 
 // ===================== ASSEMBLY =====================
-// upright stand + drawer: base at z = hub_top, offset to the body side
-translate(ez(ex_stand))
-    rotate([0, 0, carousel]) translate([0, -pivot_y, hub_top]) stand_and_drawer();
+// drawer housing + drawer (behind where the column runs on the turntable)
+translate(ez(ex_stand)) rotate([0, 0, carousel]) housing_and_drawer();
 // printable Befestigungsebene adapter (world-coord STL, own explosion layer)
 translate(ez(ex_bracket))
     rotate([0, 0, carousel])
@@ -141,7 +142,7 @@ if (explode > 0) {
     guide_top = oa_z + model_top_dz + ex_illum * explode;
     color("Gray", 0.5) translate([0, 0, -8]) cylinder(d = 1, h = guide_top + 8, $fn = 16);
     if (show_labels)
-        for (t = [[ "stand + drawer", hub_top + 30],
+        for (t = [[ "drawer housing", plat_top + 30],
                   [ "adapter",        oa_z - 60 + ex_bracket * explode],
                   [ "body + optics",  oa_z + ex_scope * explode],
                   [ "condenser",      oa_z + ex_illum * explode]])

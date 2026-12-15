@@ -3,11 +3,12 @@
 // Two plates joined by a short web (2026-12-11):
 //   1. AUFHÄNGUNG — the plate fitted to the Z-motor's two mounting screws IN
 //      PLACE OF the front (Z) cable tidy (details below).
-//   2. BODENPLATTE — a flat horizontal bolt flange on the mesoscope stand,
-//      bolted EXACTLY like a microscope: four M3 on the stand's own
-//      base_mounting_holes lug pattern, resting on the stand's mounting-lug tops
-//      (stand_top - microscope_depth) and screwed straight down into the
-//      stand's captive nut traps; cap-head counterbores on top.
+//   2. BODENPLATTE — a flat horizontal bolt flange, since 2026-12-15 bolted
+//      STRAIGHT onto the rotating turntable platform (no stand any more; the
+//      electronics drawer moved behind the central column, see
+//      turntable_drawer_housing_mesoscope.scad): four M3 on the upstream
+//      base_mounting_holes pattern into heat-set inserts in the platform,
+//      cap-head counterbores on top.
 //   3. STEG — the plate's lower cross-bar (the bottom of the U, below the
 //      wire-cover cut-out) ends only ~2.5 mm above the Bodenplatte and has no
 //      body material underneath, so it is hulled straight down onto it. The
@@ -53,9 +54,10 @@ $fn = 48;
 params = default_params();
 
 // --- turntable-scene layout constants (MUST match turntable_mount_mesoscope.scad) ---
-pivot_y = -32;      // yaw axis behind the body; body placed at translate_y(-pivot_y)
-oa_z    = 229.78;   // world z of the optical axis
-stand_top = 131;    // world z of the upright stand top
+pivot_y = -75;      // yaw axis behind the body + HQ camera (was -32: optics/camera hit the column)
+plat_top = 48;      // world z of the turntable platform top (= Bodenplatte underside)
+adapter_oa_dz = 101.78;  // Bodenplatte underside -> optical axis (fixed by this adapter + body)
+oa_z    = plat_top + adapter_oa_dz;   // world z of the optical axis (149.78)
 
 // --- plate parameters ---
 plate_t    = 6;     // plate thickness (upstream cable tidy height)
@@ -68,15 +70,14 @@ conn_box   = [20, 100];  // wire-cover cut-out: x width, y reach from y=-6 (as t
 screw_sep  = motor_screw_separation();   // 35
 bar_y      = -6;    // the plate's lower cross-bar is y < bar_y (below the wire-cover cut-out)
 
-// --- Bodenplatte (stand side) ---
+// --- Bodenplatte (platform side) ---
 m3_clear_d       = 3.4;    // M3 clearance
 cbore_d          = 6.5;    // M3 cap-head counterbore
 cbore_h          = 4;
-microscope_depth = 3;                              // drop into the stand shell rim
-stand_mate_z     = stand_top - microscope_depth;   // world z of the stand lug tops (128)
+stand_mate_z     = plat_top;                       // Bodenplatte underside on the platform
 base_t           = 8;                              // Bodenplatte thickness
 pad_r            = 5;                              // bolt-pad radius around each stand hole
-nut_reach        = 12;                             // hole depth below the lug top (into the trap)
+nut_reach        = 1;                              // holes run 1 mm past the underside (clean cut; inserts are in the platform)
 
 echo(stand_holes_world = [for (h = base_mounting_holes(params)) [h.x, h.y - pivot_y, stand_mate_z]]);
 

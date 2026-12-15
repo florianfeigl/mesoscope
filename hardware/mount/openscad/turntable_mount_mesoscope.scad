@@ -104,20 +104,29 @@ model_front_y  = 71.65;
 // Planar swept radius of the body about the model origin (pivot_y = 0) =
 // max sqrt(native_x^2 + native_z^2) over main_body_mesoscope.stl (vertex ~(25,63)).
 model_swept_r0 = 67.78;
+// HQ camera behind the optics module (native frame): the module's C-mount
+// barrel ends at native z = -22.3 (5 mm barrel -> seating face -17.3); the
+// camera body + PCB reach ~24 mm behind it, the ribbon bend ~5 mm more.
+cam_face_z = -17.3;
+cam_depth  = 29;     // estimate: 17.5 mm C-mount flange distance + PCB + parts + ribbon
+cam_box    = 38;     // HQ camera PCB 38 x 38
 
 // ===================== TURNTABLE / SCAN PARAMS =====================
 // Yaw axis crosses the optical axis at model y = pivot_y. NEGATIVE pivot_y
 // moves the axis BEHIND the body (body pushed out along +radial), opening a
-// central clear shaft for the column. pivot_y = -32 -> back face at world
-// y ~= +32, nearest body material ~30 mm off the axis.
-pivot_y    = -32;
+// central clear shaft for the column. The optics module reaches 22.3 mm and the
+// HQ camera (+ ribbon) ~46 mm behind the body's back face (native z ~ -46), so
+// pivot_y = -75 keeps the camera ~29 mm off the axis (column r 22 + ~7 mm).
+// (Until 2026-12-15 pivot_y = -32 was sized on the body alone and the optics
+// module / camera sat in the column.)
+pivot_y    = -75;   // 2026-12-15: behind the HQ camera too (was -32, camera hit the column)
 travel_gap = 3.35; // stock working distance: objective tip -> chip optical window
 
-R_tip    = model_front_y - pivot_y;     // objective-tip radius from the yaw axis (178.65)
-R_window = R_tip + travel_gap;          // reactor optical-window radius, FIXED ring (188.65)
+R_tip    = model_front_y - pivot_y;     // objective-tip radius from the yaw axis (146.65)
+R_window = R_tip + travel_gap;          // reactor optical-window radius, FIXED ring (150.0)
 // Body swept radius for the chosen pivot (approx: shift the measured corner).
-swept_r  = model_swept_r0 - pivot_y;    // 185.1
-corner_clear = R_window - swept_r;      // body-corner clearance to the ring (+3.55)
+swept_r  = model_swept_r0 - pivot_y;    // 142.78
+corner_clear = R_window - swept_r;      // body-corner clearance to the ring (+7.22)
 
 // ===================== REACTOR RING =====================
 // Real chip dims (hochkant, hanging), from hardware/bioreactors/ — on a FIXED
@@ -135,18 +144,19 @@ port_dx    = 30;
 
 // ===================== STRUCTURE HEIGHTS =====================
 gp_t      = 8;     // base plate (Grundplatte) thickness, top face at z = 0
-hub_top   = 40;    // z of the rotating turntable platform top
-// Microscope stand: a full-height UPRIGHT stand on the platform that HOUSES the
-// electronics drawer (Pi 5 + AI HAT+ + Sangaboard). stand_h = the real upstream
-// stand height (microscope_stand_height for the Pi 5 / AI-HAT stack). A
-// separate printable Befestigungsebene ADAPTER (bracket_t thick at its base)
-// sits on the stand top and carries the tilted body on the Z-motor screws.
-stand_h   = 91;    // platform top -> stand top (real upstream stand height)
-bracket_t = 8;     // adapter base-slab thickness on the stand top
-stand_top = hub_top + stand_h;         // world z of the stand top (131)
-rest_z    = stand_top + bracket_t;      // body resting-face reference height (139)
-oa_z      = rest_z - model_base_dz;    // world z of the optical axis (229.78)
-body_top_z = oa_z + model_top_dz;      // world z of the body top (276.91)
+hub_top   = 40;    // z of the hub top flange = rotating platform underside
+plat_t    = 8;     // rotating platform thickness (M3 heat-set inserts)
+plat_top  = hub_top + plat_t;          // world z of the platform top (48)
+// NO STAND (2026-12-15): the printable Befestigungsebene ADAPTER bolts straight
+// onto the platform (its Bodenplatte underside = plat_top) and carries the
+// tilted body on the Z-motor screws; the electronics drawer (Pi 5 + AI HAT+ +
+// Sangaboard) sits in its own housing BEHIND the central column
+// (turntable_drawer_housing_mesoscope.scad). The upright stand (91 mm) sat
+// across the yaw axis and cut through the column. Everything above drops 80 mm.
+adapter_oa_dz = 101.78;                // Bodenplatte underside -> optical axis (adapter + body geometry)
+oa_z      = plat_top + adapter_oa_dz;  // world z of the optical axis (149.78)
+rest_z    = oa_z + model_base_dz;      // body resting-face reference height (59)
+body_top_z = oa_z + model_top_dz;      // world z of the body top (196.91)
 
 // Central column / slewing bearing. The COLUMN is FIXED (carries the ring);
 // the hub + platform rotate AROUND it, so their bores must clear it.
@@ -154,18 +164,18 @@ col_r      = 22;   // fixed central column outer radius
 col_gap    = 6;    // running clearance: column -> rotating bore
 hub_bore_r = col_r + col_gap;          // rotating bore (28) -> clears the column
 hub_bearing_r = 70;                    // slewing-ring outer radius
-platform_r = max(90, swept_r * 0.62);  // rotating platform disc under the microscope
+platform_r = 138;                      // rotating platform: carries adapter (pads r<=132) + drawer housing
 
 // Reactor ring board — RAISED above the body; chips hang DOWN to the axis.
 ring_gap    = 14;                       // clear gap: body top -> ring board underside
 bridge_t    = 8;
-board_z0    = body_top_z + ring_gap;    // ring board underside (290.91)
-board_top   = board_z0 + bridge_t;      // (298.91)
+board_z0    = body_top_z + ring_gap;    // ring board underside (210.91)
+board_top   = board_z0 + bridge_t;      // (218.91)
 bridge_in_r = R_window - 4;             // inner edge (just inside the window face)
 bridge_out_r= R_window + reactor_t + 8; // outer edge (past the chip back)
 
 // Central column reaching the ring board + a hub cap with spokes to the ring.
-col_top     = board_top + 10;           // column top, above the ring board (308.91)
+col_top     = board_top + 10;           // column top, above the ring board (228.91)
 cap_r       = col_r + 6;                // hub cap radius at the top of the column
 cap_h       = 12;
 spoke_w     = 14;                       // spoke bar width (tangential)
@@ -184,12 +194,12 @@ spoke_h     = 10;                       // spoke bar thickness (vertical)
 body_params = default_params();
 
 // Counterweight (balances the cantilevered microscope); on the -radial side.
-cw_enable = true;
+cw_enable = false;   // replaced by the drawer housing behind the column (2026-12-15)
 cw_block  = [120, 44, 64];
 cw_r      = 72;
 
 // Base plate disc radius: clear the whole ring.
-base_r = bridge_out_r + 25;
+base_r = bridge_out_r + 12;   // Ø372 at pivot_y -75 (fits a 400 mm bed)
 
 // Current station the microscope points at (massing shows one pose).
 carousel_angle = 0;
@@ -217,37 +227,24 @@ module turntable_platform(theta) {
     rotate([0,0,theta])
     color([0.85,0.75,0.2])
     difference() {
-        translate([0,0,hub_top]) cylinder(r = platform_r, h = 6);
-        translate([0,0,hub_top-1]) cylinder(r = hub_bore_r, h = 8);
+        translate([0,0,hub_top]) cylinder(r = platform_r, h = plat_t);
+        translate([0,0,hub_top-1]) cylinder(r = hub_bore_r, h = plat_t + 2);
     }
 }
 
-// Microscope stand: a full-height UPRIGHT C-frame on the platform that HOUSES
-// the electronics drawer, plus the separate printable Befestigungsebene ADAPTER
-// on the stand top. The adapter STL is modelled in WORLD / turntable-scene
-// coords (it depends on pivot_y, oa_z, stand_top), so it is imported with NO
-// transform beyond the shared carousel rotation — it co-registers with the body
-// automatically. The exploded scene (exploded_turntable.scad) replaces the
-// C-frame + drawer slabs with the REAL stand + drawer STLs.
+// Rotating mount group (2026-12-15, no stand): the printable Befestigungsebene
+// ADAPTER straight on the platform + the electronics-drawer HOUSING behind the
+// central column with the real drawer inside. Adapter and housing STLs are
+// modelled in WORLD / turntable-scene coords, so they import with no transform
+// beyond the shared carousel rotation and co-register with the body.
+// Drawer placement mirrors turntable_drawer_housing_mesoscope.scad::in_drawer_frame.
+dr_place = [-(-5.5 + 91) / 2, -27.5 - 3 - 0.5 - 72, plat_top + 3];
 module microscope_stand(theta) {
     rotate([0,0,theta]) {
-        // REAL upstream microscope stand STL (foot-mount), base seated on the
-        // turntable platform top (z = hub_top), offset to the body side by
-        // -pivot_y — same placement as exploded_turntable.scad/exploded_view.scad.
-        color([0.62,0.42,0.28])
-            translate([0, -pivot_y, hub_top])
-                import("../../stl/models/microscope_stand_mesoscope.stl", convexity=6);
-        // printable Befestigungsebene adapter: Bodenplatte on the stand top, Steg,
-        // Aufhängung on the Z-motor screws (in place of the front cable tidy).
-        // Modelled in world coords -> import as-is.
         color([0.90,0.60,0.30]) import("../../stl/models/turntable_mount_plate_mesoscope.stl", convexity=8);
-        // massed electronics drawer inside the stand: Pi 5 / AI HAT+ /
-        // Sangaboard slabs (same sizes/colours as exploded_view.scad), stacked
-        // at the real board heights above the platform floor.
-        dz = hub_top + 4;
-        translate([0, -pivot_y, dz + 5.5])  color("ForestGreen")    cube([85, 56, 1.6], center=true);
-        translate([0, -pivot_y, dz + 18.4]) color("ForestGreen")    cube([65, 56, 1.6], center=true);
-        translate([0, -pivot_y, dz + 34.2]) color("DarkOliveGreen") cube([65, 57, 1.6], center=true);
+        color([0.35,0.35,0.40]) import("../../stl/models/turntable_drawer_housing_mesoscope.stl", convexity=8);
+        color([0.30,0.55,0.85]) translate(dr_place)
+            import("../../stl/models/electronics_drawer_mesoscope.stl", convexity=8);
     }
 }
 
@@ -267,6 +264,11 @@ module microscope(theta) {
             color([0.30,0.55,0.85,0.6]) translate([-60.6,-33.2,0]) cube([121.2, 121.5, 63]);
         // printed HQ-camera optics module (125 mm tube lens), body-frame origin
         color([0.85,0.85,0.88,0.95]) import(optics_file, convexity=8);
+        // HQ camera envelope (C-mount housing + 38x38 PCB + ribbon exit), screwed
+        // onto the module's C-mount barrel: seating face native z = cam_face_z,
+        // reaching cam_depth behind it. Massing only (not a printed part).
+        color([0.1,0.45,0.2]) translate([-cam_box/2, -cam_box/2, cam_face_z - cam_depth])
+            cube([cam_box, cam_box, cam_depth]);
         // stock RMS objective (bought): barrel from the optics top (native z=40)
         // to the objective tip (native z = model_front_y) on the optical axis
         color([0.15,0.15,0.17]) translate([0,0,40]) cylinder(h = model_front_y - 40, d = 20);

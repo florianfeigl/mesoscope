@@ -102,15 +102,16 @@ microscope (Raspberry Pi 5 + Hailo-8 NPU + HQ Camera, OpenFlexure stack).
     - [x] Clone OpenFlexure repo (`hq_camera` branch) and set `CAMERA = "picamera_hq"` + tube lens params
     - [x] Generate custom optics module STLs with OpenSCAD (125mm and 150mm variants)
     - [x] Print optics module (`optics_hq_125_rms_threaded`, PETG) and electronics drawer
-    - [x] Z-only main body (XY stage + enclosure removed) — STL generated
-    - [x] Befestigungsebene adapter (stand ↔ Z-motor screws) — STL generated (2026-12-11)
-    - [x] Turntable carousel parts (base, hub, platform, column, ring) — STLs generated
-    - [ ] Print + test-fit body, stand, adapter (M3×10 in the M4-designed motor holes still to be tested)
+    - [x] Z-only main body (XY stage, enclosure and objective ring removed) — STL generated
+    - [x] Befestigungsebene adapter (platform ↔ Z-motor screws) — STL generated (2026-12-11/15)
+    - [x] Turntable carousel parts (base, hub, platform, column, ring, drawer housing) — STLs generated (2026-12-15: no stand, axis behind the camera)
+    - [ ] Print + test-fit body, adapter, drawer housing (M3×10 in the M4-designed motor holes still to be tested)
     - [ ] Print carousel parts
     - [ ] Assemble optics module with tube lens and IMX477
 - [ ] **Assembly & Calibration**
-    - [ ] Assemble the tilted mesoscope (stand + drawer → adapter → body + optics + condenser)
-    - [ ] Confirm the centre of gravity in the tilted pose → size the counterweight
+    - [ ] Assemble the turntable head (platform → adapter + drawer housing → body + optics + condenser)
+    - [ ] Measure the real HQ camera depth (column clearance assumes ~29 mm behind the C-mount)
+    - [ ] Confirm the centre of gravity in the tilted pose (drawer housing behind the column is the counterweight)
     - [ ] Integrate with Ansible-deployed software stack
     - [ ] Calibrate flat-field correction and lens shading
     - [ ] Test Z focus + turntable stepping via OpenFlexure web UI
@@ -122,7 +123,7 @@ Rendered from [`hardware/assembly/`](hardware/assembly/README.md) (`build_explod
 | Mesoscope instrument — exploded | Mesoscope instrument — assembled |
 |:---:|:---:|
 | ![Mesoscope exploded](hardware/assembly/figures/exploded_mesoscope.png) | ![Mesoscope assembled](hardware/assembly/figures/exploded_mesoscope_assembled.png) |
-| Upright stand with electronics drawer → Befestigungsebene adapter → body tilted 90° with optics module → stock condenser | |
+| Electronics-drawer housing (sits behind the central column) → Befestigungsebene adapter → body tilted 90° with optics module + HQ camera → stock condenser | |
 
 | Turntable (Drehteller) — exploded | Turntable — assembled |
 |:---:|:---:|
@@ -181,9 +182,9 @@ the comparison against OpenFlexure reference builds) lives in
 | `main_body_mesoscope` | Z-only body: Z motor + objective + condenser mounts, no XY stage/enclosure | ~1.6 EUR | STL, test print pending |
 | `optics_hq_125_rms_threaded` | Optics module: HQ Camera + 125 mm tube lens + RMS objective | ~0.5 EUR | Printed (PETG) |
 | `optics_hq_150_rms_threaded` | Same for the 150 mm tube lens | ~0.5 EUR | STL (alternative) |
-| `microscope_stand_mesoscope` | Upright stand, houses the electronics drawer | ~2.3 EUR | STL |
+| `turntable_drawer_housing_mesoscope` | Housing for the electronics drawer, behind the central column (replaces the stand on the turntable) | — | STL |
 | `electronics_drawer_mesoscope` | Drawer for Pi 5 + AI HAT+ + Sangaboard | ~0.7 EUR | Printed |
-| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter: Bodenplatte on the stand + Aufhängung on the Z-motor screws | — | STL, test print pending |
+| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter: Bodenplatte on the turntable platform + Aufhängung on the Z-motor screws | — | STL, test print pending |
 | `condenser`, `condenser_lid` | Stock OpenFlexure condenser in the body's illumination dovetail | — | STL |
 | `gear_rad1`, `gear_rad2` | Z-motor gear pair | — | STL |
 | `turntable_{base,hub,platform,column,ring}_mesoscope` | Carousel: base, rotating hub + platform, central column, raised reactor ring | — | STL (no drive yet) |
@@ -192,7 +193,7 @@ the comparison against OpenFlexure reference builds) lives in
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
 | 2× M3×10 | Aufhängung → body (self-tap into the Z-motor screw holes; holes are upstream M4 — fallback M4 if M3 does not hold) | — | Pending |
-| 4× M3 + nuts | Bodenplatte → stand (captive nut traps) | — | Pending |
+| 8× M3 heat-set insert (short) + M3×10 | Bodenplatte and drawer housing → turntable platform | ~3 EUR | Pending |
 | M3×25 hex + brass nut + Viton O-ring | Z actuator (OpenFlexure standard) | ~3 EUR | Pending |
 | M4 bolts + M3 set screws | Carousel bolt circles and radial locks | ~5 EUR | Pending |
 
@@ -236,7 +237,7 @@ the comparison against OpenFlexure reference builds) lives in
                     │ 1× 28BYJ-48 Z-Fokus (Sangaboard)    │
                     │ optische Achse horizontal           │
                     └──────────────┬──────────────────────┘
-                                   │  Adapter auf Stand + Elektronik-Schublade
+                                   │  Adapter direkt auf dem Drehteller, Schublade hinter der Säule
                                    ▼
           Drehteller (Yaw-Achse, zentrale Säule) — Kopf rotiert von Station zu Station
                                    │

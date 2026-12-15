@@ -15,8 +15,10 @@
 #   ./build_carousel.sh platform   # only the Drehteller platform
 #   ./build_carousel.sh column     # only the central column
 #   ./build_carousel.sh ring       # only the reactor ring + cap + spokes
+#   ./build_carousel.sh drawer_housing  # electronics-drawer housing behind the column
+#                                       # (turntable_drawer_housing_mesoscope.scad)
 #
-# Output: hardware/stl/models/turntable_{base,hub,platform,column,ring}_mesoscope.stl
+# Output: hardware/stl/models/turntable_{base,hub,platform,column,ring,drawer_housing}_mesoscope.stl
 
 set -euo pipefail
 
@@ -39,13 +41,15 @@ echo "OpenSCAD: ${OPENSCAD_CMD}"
 echo "Build:    ${WHICH}"
 echo ""
 
-build_part() {
+build_part() {   # part [scad_file [scad_part]]
     local part="$1"
+    local scad="${2:-${SCAD_FILE}}"
+    local spart="${3:-${part}}"
     local out="${OUTPUT_DIR}/turntable_${part}_mesoscope.stl"
     echo "--- ${part} -> ${out}"
     "${OPENSCAD_CMD}" -o "${out}" \
-        -D "part=\"${part}\"" \
-        "${SCAD_FILE}" 2>&1 || {
+        -D "part=\"${spart}\"" \
+        "${scad}" 2>&1 || {
         echo "ERROR: OpenSCAD build failed for part=${part}."
         exit 1
     }
@@ -58,8 +62,10 @@ case "${WHICH}" in
     platform) build_part platform ;;
     column)   build_part column ;;
     ring)     build_part ring ;;
-    all)      for p in base hub platform column ring; do build_part "$p"; done ;;
-    *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring)"; exit 1 ;;
+    drawer_housing) build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing ;;
+    all)      for p in base hub platform column ring; do build_part "$p"; done
+              build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing ;;
+    *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring | drawer_housing)"; exit 1 ;;
 esac
 
 echo ""

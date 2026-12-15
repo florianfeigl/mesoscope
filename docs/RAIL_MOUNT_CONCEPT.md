@@ -701,6 +701,49 @@ across the joint still wants a slip ring or a twist-limited service loop (§9.1)
 but no station is sacrificed. Column/spoke/hanger/board dimensions are schematic;
 a real ring need not be a full solid annulus.
 
+### 9.4 No stand, drawer behind the column, axis behind the camera (2026-12-15)
+
+Decided with the user after measuring the stand + drawer in the turntable frame:
+the one-piece upright stand (~170 × 134 mm, drawer inside) sat **across the yaw
+axis** and cut through the fixed central column (r 22) over its whole height
+(z 40–131); it also reached r 119.5. Three linked changes:
+
+- **No stand on the turntable.** The Befestigungsebene adapter bolts **straight
+  onto the rotating platform** (Bodenplatte underside = platform top, z 48) with
+  4× M3 into **heat-set inserts** in the platform (now 8 mm thick). The whole
+  head drops 80 mm: `oa_z` 229.8 → **149.8**, ring board 290.9 → **210.9**,
+  column top 308.9 → **228.9**. Body/motor stay above the adapter (lowest point
+  z ≈ 63–69 vs. Bodenplatte top 56). The upright stand stays only for the
+  upright build.
+- **Electronics drawer behind the column** in its own printable housing
+  (`turntable_drawer_housing_mesoscope.scad`, `build_carousel.sh drawer_housing`):
+  the unchanged drawer is an L (floor + port wall + front panel); the housing adds
+  floor, far wall, back wall and roof, slides the drawer out tangentially (+X),
+  ports facing outward, and also locks the drawer's lug. On the −radial side it
+  **replaces the counterweight** (`cw_enable = false`). 4× M3 into platform inserts.
+  Plan a 300–500 mm HQ camera ribbon from the camera around the column.
+- **Yaw axis behind the camera: `pivot_y = −32 → −75`.** The full-system check
+  found the **optics module** reaching 22.3 mm and the **HQ camera** (+ ribbon,
+  estimated ~29 mm behind the C-mount seat) reaching ~46 mm behind the body's back
+  face — at `pivot_y = −32` both sat **in the column** (the earlier pivot was sized
+  on the body alone; the translucent massing hid it). At −75 the camera envelope
+  keeps **6.7 mm** to the column. Consequences: `R_window` 107 → **150**, ring
+  **Ø348** (board r 146–174), base plate **Ø372** (fits a 400 mm bed), platform
+  **r 138**; corner clearance unchanged (+7.22 mm). The massing scene now draws a
+  camera envelope (`cam_face_z`, `cam_depth`, `cam_box`).
+
+Also on 2026-12-15: the **ring hub cap** slides over the plain **column top**
+(socket r = col_r + 0.3, 18 mm engagement, 3 set screws) — the earlier spigot
+sat above the cap and was fully eaten by the cable channel (8.9 cm³ overlap);
+and the body's **objective ring** (`internal_xy_structure`) is cut back to its
+back segment (`objective_wall_anchor`), the only part the Z flexures and casing
+anchor to.
+
+Checked on the STLs (`turntable_mount_mesoscope.scad` cascade): adapter and
+housing flush on the platform, no body/optics overlap with the adapter, drawer
+free in the housing, column free in the ring cap, rotating parts ≤ r 140 at chip
+height vs. chips from r 150, housing top z 114.5 below the chips (z 129.8–169.8).
+
 ### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
 
 In the tilted pose the microscope rests on its **Z-motor face**, so the
@@ -755,8 +798,11 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
 - [ ] Test M3×10 in the body's motor-screw holes: the original construction is
       laid out for M4 (`m4_selftap_hole`); if M3 does not hold, go back to M4
       (plate hole 4.5, counterbore ~Ø8.4 → needs larger bosses).
-- [ ] Confirm the **real CoG** in the tilted pose → size the counterweight (lever
-      grows at `pivot_y = −32`).
+- [x] **No stand, drawer housing behind the column, `pivot_y = −75`** (§9.4, 2026-12-15).
+- [ ] Measure the real HQ camera depth behind the C-mount seat (column clearance
+      assumes ~29 mm; deeper → move `pivot_y` further back).
+- [ ] Confirm the **real CoG** in the tilted pose (the drawer housing behind the
+      column is the counterweight; lever grows at `pivot_y = −75`).
 - [ ] Rotary drive choice (slewing ring + stepper/worm) sized for the cantilever
       moment; self-locking preferred (hold station without current).
 - [ ] Cabling across the rotating joint: slip ring vs. twist-limited service loop

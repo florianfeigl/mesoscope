@@ -3,7 +3,8 @@
 # Aufhängung (a plate fitted to the Z-motor's own two screws IN PLACE OF the front
 # (Z) cable tidy; outline + frame from upstream cable_tidies.scad /
 # z_cable_tidy_frame) joined by a short web to a horizontal Bodenplatte that
-# bolts onto the mesoscope stand (4x M3 on the stand's base_mounting_holes).
+# bolts straight onto the turntable platform (4x M3 on the upstream
+# base_mounting_holes pattern into heat-set inserts; no stand since 2026-12-15).
 #
 # Prerequisites:
 #   - OpenSCAD >= 2021.01 installed and in PATH

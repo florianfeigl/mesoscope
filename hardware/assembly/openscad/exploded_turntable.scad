@@ -2,29 +2,30 @@
 // ---------------------------------------------------------------
 // Re-uses the massing modules of hardware/mount/openscad/turntable_mount_mesoscope.scad
 // (via `use`, so its own assembly section is NOT emitted) and pulls the layers
-// apart along +Z. Revised 2026-11-26 (phase 4): the reactor ring is RAISED
-// above the body and carried by a true CENTRAL COLUMN on the yaw axis (cap +
-// spokes), reachable because the axis is moved BEHIND the body (pivot_y < 0);
-// a FULL-HEIGHT stand on the body's Z-motor face carries the §9.2 M3 ears AND
-// houses the real electronics drawer (Pi 5 + AI HAT+ + Sangaboard). The ring is
-// SYMMETRIC (no service sector); the real OpenFlexure illumination module
+// apart along +Z. The reactor ring is RAISED above the body and carried by a
+// true CENTRAL COLUMN on the yaw axis (cap + spokes), reachable because the axis
+// sits BEHIND the body + HQ camera (pivot_y = -75). Since 2026-12-15 there is NO
+// stand: the printable Befestigungsebene adapter bolts straight onto the
+// rotating platform, and the electronics drawer (Pi 5 + AI HAT+ + Sangaboard)
+// sits in its own housing BEHIND the column (also the counterweight). The ring
+// is SYMMETRIC (no service sector); the real OpenFlexure illumination module
 // (dovetail arm + condenser) rides on the body head.
 //   base plate -> slewing hub/bearing -> rotating platform
-//     -> UPRIGHT microscope stand + electronics drawer
-//     -> printable Befestigungsebene adapter (Bodenplatte + Aufhängung on the Z-motor screws)
-//     -> tilted microscope (+ counterweight + OpenFlexure illumination module)
+//     -> electronics-drawer housing (behind the column) + drawer
+//     -> printable Befestigungsebene adapter (Bodenplatte on the platform + Aufhängung on the Z-motor screws)
+//     -> tilted microscope (+ OpenFlexure illumination module)
 //     -> fixed central group (column + hub cap + raised ring board)
 //     -> bioreactor chips hanging inward (every station).
 // Copied into the upstream rendering/ directory by build_exploded.sh; the
 // `use` paths below are relative to that location. The microscope STL path
 // inside turntable_mount_mesoscope.scad resolves relative to that file; the
-// real stand + drawer STLs are imported here with the upstream render library
+// housing + drawer STLs are imported here with the upstream render library
 // (same pattern as exploded_view.scad / exploded_drawer.scad).
 //
 // `use` imports modules (they read their own file's globals); only the few
 // numbers used in THIS file's own top-level math are MIRRORED (keep in sync):
-//   n_reactors = 6, gp_t = 8, oa_z = 229.78, reactor_h = 40,
-//   R_window = 107, reactor_t = 16 (chip optical-window radius + thickness,
+//   n_reactors = 6, gp_t = 8, oa_z = 149.78, reactor_h = 40,
+//   R_window = 150, reactor_t = 16 (chip optical-window radius + thickness,
 //   used to place the trans-illumination condenser past the chip's outer face).
 
 use <../../../hardware/mount/openscad/turntable_mount_mesoscope.scad>
@@ -41,7 +42,7 @@ use <librender/electronics.scad>
 // 0 = assembled, 1 = fully exploded
 explode = 1;
 
-// 1 = render ONLY the mesoscope instrument stack (upright stand + electronics
+// 1 = render ONLY the mesoscope instrument stack (drawer housing + electronics
 // drawer -> printable Befestigungsebene adapter -> tilted body), dropping the
 // turntable infrastructure (base plate, slewing hub, platform, central column,
 // hub cap, reactor ring, chips) and the ring-specific accessories (counterweight,
@@ -52,19 +53,18 @@ mesoscope_only = 0;
 n_reactors    = 6;                         // angular stations (= mount n_reactors)
 station_deg   = 360 / n_reactors;
 gp_t          = 8;
-oa_z          = 229.78;                    // optical axis z (raised with the stand + adapter)
-hub_top       = 40;                        // turntable platform top (= mount hub_top)
-stand_h       = 91;                        // real stand height (platform top -> stand top)
-bracket_t     = 8;                         // adapter base-slab thickness on the stand top
+oa_z          = 149.78;                    // optical axis z (adapter straight on the platform)
+plat_top      = 48;                        // turntable platform top (= mount plat_top)
 reactor_h     = 40;
 reactor_t     = 16;                        // chip radial thickness (imaged through)
-R_window      = 107;                       // chip optical-window radius (inner face, = mount R_window)
+R_window      = 150;                       // chip optical-window radius (inner face, = mount R_window)
 carousel      = 0;                         // microscope pose (points +Y)
-pivot_y       = -32;                       // yaw axis behind the body (= mount pivot_y)
+pivot_y       = -75;                       // yaw axis behind the body (= mount pivot_y)
 
-// --- real stand + drawer sources (relative to upstream rendering/) ---
+// --- housing + drawer sources (relative to upstream rendering/) ---
 STL         = "../../../hardware/stl/models/";
-STAND_STL   = str(STL, "microscope_stand_mesoscope.stl");
+HOUSING_STL = str(STL, "turntable_drawer_housing_mesoscope.stl");
+DR_PLACE    = [-(-5.5 + 91) / 2, -103, plat_top + 3];   // drawer frame in world
 DRAWER_STL  = str(STL, "electronics_drawer_mesoscope.stl");
 ADAPTER_STL = str(STL, "turntable_mount_plate_mesoscope.stl");
 params     = render_params();
@@ -73,21 +73,20 @@ params     = render_params();
 pi5_z   = 5.5;
 aihat_z = 18.4;
 sanga_z = 34.2;
-drawer_slide = 90;   // mm the drawer is pulled out of the stand
+drawer_slide = 90;   // mm the drawer is pulled out of its housing (+X)
 
 // explosion offsets (mm, scaled by `explode`), bottom -> top. The chips HANG
 // DOWN from the ring, so they explode to a level BELOW the ring board
 // (ex_chips < ex_fixed) — otherwise they would poke up through the ring.
 ex_hub      = 35;
 ex_platform = 80;
-ex_stand    = 135;   // full-height upright stand + drawer
+ex_stand    = 140;   // drawer housing + drawer (behind the column)
 ex_boards   = 12;    // per-board separation inside the exploded drawer
-ex_bracket  = 205;   // printable Befestigungsebene adapter (its own layer)
-ex_scope    = 275;
-ex_illum    = 360;   // OpenFlexure illumination module (dovetail arm + condenser)
-ex_cw       = 275;   // counterweight + LED arm ride with the platform group
-ex_chips    = 440;   // chips hang below the ring (kept under ex_fixed)
-ex_fixed    = 560;   // central column + hub cap + raised ring board (topmost)
+ex_bracket  = 160;   // printable Befestigungsebene adapter (its own layer)
+ex_scope    = 250;
+ex_illum    = 330;   // OpenFlexure illumination module (dovetail arm + condenser)
+ex_chips    = 420;   // chips hang below the ring (kept under ex_fixed)
+ex_fixed    = 540;   // central column + hub cap + raised ring board (topmost)
 
 function ez(v) = [0, 0, v * explode];
 
@@ -120,15 +119,12 @@ module body_illumination(theta) {
     }
 }
 
-// Real microscope stand (foot-mount STL, approximated under the tilted Z-motor
-// face) with the pulled-out electronics drawer + board stack inside it.
-module stand_and_drawer() {
-    slide = drawer_slide * explode;
-    coloured_render(stand_colour()) import(STAND_STL, convexity=6);
-    // The tilted body rests on the separate printable Befestigungsebene adapter
-    // (turntable_mount_plate_mesoscope.stl), imported as its OWN explosion layer
-    // below (ez(ex_bracket)) — not part of the stand STL.
-    electronics_drawer_frame_xy(params, slide_dist=slide){
+// Electronics-drawer HOUSING behind the central column (world-coord STL) with the
+// real drawer + board stack, pulled out tangentially (+X) when exploded. Drawer
+// placement mirrors turntable_drawer_housing_mesoscope.scad::in_drawer_frame.
+module housing_and_drawer() {
+    coloured_render([0.35, 0.35, 0.40]) import(HOUSING_STL, convexity=6);
+    translate(DR_PLACE + [drawer_slide * explode, 0, 0]) {
         coloured_render(extras_colour()) import(DRAWER_STL, convexity=6);
         inset = electronics_drawer_board_inset();
         // Raspberry Pi 5 (85 x 56 board)
@@ -158,11 +154,10 @@ if (!mesoscope_only) {
     translate(ez(ex_hub))      hub_bearing();
     translate(ez(ex_platform)) turntable_platform(carousel);
 }
-// real stand + drawer: base on the platform (z = hub_top), offset to the body side
-translate(ez(ex_stand))
-    rotate([0, 0, carousel]) translate([0, -pivot_y, hub_top]) stand_and_drawer();
-// printable Befestigungsebene adapter: world-coord STL (base at stand_top), its
-// own explosion layer between the stand and the body.
+// drawer housing + drawer behind the column (world-coord STL, on the platform top)
+translate(ez(ex_stand)) rotate([0, 0, carousel]) housing_and_drawer();
+// printable Befestigungsebene adapter: world-coord STL (Bodenplatte on the
+// platform top), its own explosion layer below the body.
 translate(ez(ex_bracket))
     rotate([0, 0, carousel])
         coloured_render([0.90, 0.60, 0.30]) import(ADAPTER_STL, convexity=8);
@@ -178,7 +173,6 @@ translate(ez(ex_scope)) {
 translate(ez(ex_illum)) body_illumination(carousel);
 // ring-specific accessories + fixed central group + chips: full scene only
 if (!mesoscope_only) {
-    translate(ez(ex_cw))       counterweight(carousel);
     translate(ez(ex_fixed)) {
         central_column();
         ring_hub_cap();
