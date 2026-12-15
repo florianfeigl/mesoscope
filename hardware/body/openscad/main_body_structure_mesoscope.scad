@@ -669,6 +669,21 @@ module z_brace(params){
     }
 }
 
+// Objective-wall ANCHOR (2026-12-15): of the inner wall around the optics bore
+// (internal_xy_structure) only its back segment is load-bearing -- measured from
+// the rendered sub-parts, complete_z_actuator and z_axis_casing touch the wall
+// ONLY at y ~26.9..29.3, |x| <= 8.4, z 5..21.5 (the static ends of the Z
+// flexures/struts). The rest of the hexagonal ring merely enclosed the objective,
+// so it is clipped away; this block keeps the anchor (with margin) on the base.
+anchor_half_x = 12;   // > 8.4 contact half-width
+anchor_y0     = 22;   // wall back segment starts here (contact from 26.9)
+module objective_wall_anchor(params){
+    intersection(){
+        internal_xy_structure(params);
+        translate([-anchor_half_x, anchor_y0, -1]) cube([2*anchor_half_x, 20, 60]);
+    }
+}
+
 module main_body(params, version_string){
     // Mesoscope body (re-design 2026-12-01, X/Y-remnant removal 2026-12-01): the
     // Z-focus mechanism PLUS the MINIMAL body structure that GROUNDS it -- nothing
@@ -682,8 +697,10 @@ module main_body(params, version_string){
     //     between_xy_actuators -> the leftover X/Y motor housing wings returned
     //     (body widened to X +/-60.6).
     // This version keeps ONLY what the Z mechanism needs, and no X/Y remnants:
-    //   * internal_xy_structure() -> the inner body wall around the optics bore
-    //     that the objective-mount flexures anchor into (NOT a moving XY stage).
+    //   * objective_wall_anchor() -> ONLY the back segment of the inner wall
+    //     around the optics bore (internal_xy_structure), where the Z flexures /
+    //     struts and the casing anchor; the ring enclosing the objective is gone
+    //     (2026-12-15).
     //   * z_axis_casing(condenser_mount) on an add_hull_base foot -> the casing
     //     around the struts that grounds the body-side flexure ends + carries the
     //     condenser/illumination dovetail arm.
@@ -699,7 +716,7 @@ module main_body(params, version_string){
     union(){
         difference(){
             union(){
-                internal_xy_structure(params);
+                objective_wall_anchor(params);   // was: internal_xy_structure(params)
                 add_hull_base(microscope_base_t()){
                     z_axis_casing(params, condenser_mount=true);
                 }

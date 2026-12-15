@@ -37,6 +37,12 @@ and the turntable mount plate. The X/Y wall box and inner base plate are gone.
   **Z-motor's own two screws** (in place of the front cable tidy); no real part bolts to the base lugs
   (the rail mount is massing on a generic adapter). Module definition kept (stand lib
   `use`s it); only the call in `mesoscope_walls_and_z_casing` was dropped.
+- **objective ring** (2026-12-15) — of `internal_xy_structure` (the inner wall
+  ring around the objective) only its back segment is kept
+  (`objective_wall_anchor`, |x| ≤ 12, y ≥ 22): measured from the rendered
+  sub-parts, the Z flexures/struts and the casing touch the wall only there
+  (y 26.9–29.3, |x| ≤ 8.4). The body stays one solid; tilted, it is 42.5 mm
+  shorter at the top.
 - `internal_xy_structure` — the inner wall + base plate with the central optics
   cut-out (skeleton re-design 2026-12-01). It only existed to close the X/Y stage
   cavity; with no stage and no enclosure there is nothing to wall in. Module
