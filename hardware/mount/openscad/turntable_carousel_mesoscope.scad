@@ -73,6 +73,13 @@ insert_h    = 6;           // insert hole depth from the platform top
 //  - Befestigungsebene adapter Bodenplatte: echo(stand_holes_world) of
 //    turntable_mount_plate_mesoscope.scad (upstream base_mounting_holes, pivot_y -75)
 //  - drawer housing feet: echo(housing_foot_holes) of turntable_drawer_housing_mesoscope.scad
+// Befestigungsebene adapter printed AS PART OF the platform (2026-12-15, after
+// the test fit). The adapter needs the upstream OpenFlexure libs, so the
+// printable platform is built by build_mount_plate.sh platform from
+// turntable_platform_integrated_mesoscope.scad (platform_disc() + the adapter);
+// build_carousel.sh platform delegates to it. Here part="platform" gives the
+// disc alone. false -> separate adapter on 4x M3 inserts (adapter_inserts).
+integrated_adapter = true;
 adapter_inserts = [[-37.71, 67.00], [37.71, 67.00], [-61.93, 110.99], [61.93, 110.99]];
 housing_inserts = [[-45.75, -112], [-45.75, -24.5], [39.75, -112], [39.75, -24.5]];
 bolt_d      = 4.2;         // M4 clearance hole
@@ -165,6 +172,10 @@ module part_hub() {
 // cantilevered body (no separate counterweight).
 module part_platform() {
     z0 = hub_top;
+    platform_disc();   // + adapter when integrated_adapter: see build_mount_plate.sh platform
+}
+module platform_disc() {
+    z0 = hub_top;
     difference() {
         translate([0,0,z0]) cylinder(r = platform_r, h = plat_t);
         // central clearance bore (clears column + sleeve top)
@@ -172,7 +183,7 @@ module part_platform() {
         // bolt circle to the hub top flange (6x M4)
         bolt_ring(hub_bolt_r, 6, bolt_d, z0, plat_t);
         // M3 heat-set inserts: adapter Bodenplatte + drawer housing feet
-        for (p = concat(adapter_inserts, housing_inserts))
+        for (p = concat(integrated_adapter ? [] : adapter_inserts, housing_inserts))
             translate([p.x, p.y, z0 + plat_t - insert_h]) cylinder(d = insert_d, h = insert_h + EPS, $fn = 24);
         // drive: motor-can pocket + bracket bolts + hall-holder bolt
         drive_platform_cuts();

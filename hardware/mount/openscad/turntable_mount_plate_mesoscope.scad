@@ -29,12 +29,20 @@
 //     screw bosses may reach past y = 12.
 //   * cut-outs: motor can (d=29) and wire cover (connector), as the tidy.
 // Unlike the tidy (1.5 mm under the screw heads) the plate is full plate_t
-// thick everywhere, so it is stiff enough to carry the body: M3 screws,
-// self-tapping into the body's selftap holes (r 1.3 trylinder). NOTE: those are
-// upstream m4_selftap_hole, i.e. the original construction is laid out for M4;
-// M3 is still being tested (see RAIL_MOUNT_CONCEPT.md checklist). The heads sit
+// thick everywhere, so it is stiff enough to carry the body: M4 screws,
+// self-tapping into the body's upstream m4_selftap_hole (test print 2026-12-15:
+// the adapter fits, M3 does not hold -> M4 as upstream intends). The heads sit
 // in a screw_cbore_h deep counterbore, leaving plate_t - screw_cbore_h = 3 mm
-// under the head, so M3x10 reaches (3 + 0.8 tab + ~6 into the body).
+// under the head, so M4x10 reaches (3 + 0.8 tab + ~6 into the body). The
+// counterbore (d 8.4) is wider than the d 8 screw boss, so past the screw line
+// it simply takes the boss top off; the head bears on the full ring below.
+//
+// INTEGRATED (default since 2026-12-15): the adapter is printed as part of the
+// turntable platform -- turntable_platform_integrated_mesoscope.scad calls
+// turntable_mount_plate(integrated = true) (no Bodenplatte bolt holes) next to
+// the carousel's platform_disc(); build_mount_plate.sh builds it in the upstream
+// clone (re-importing an exported STL/OFF fails in CGAL: "mesh not closed").
+// The separate adapter stays buildable (build_mount_plate.sh adapter).
 //
 // Modelled in WORLD / turntable-scene coordinates (body placed with
 // translate([0, -pivot_y, oa_z]) rotate([-90, 0, 0]), as in
@@ -60,10 +68,12 @@ adapter_oa_dz = 101.78;  // Bodenplatte underside -> optical axis (fixed by this
 oa_z    = plat_top + adapter_oa_dz;   // world z of the optical axis (149.78)
 
 // --- plate parameters ---
+integrated = false;  // true: variant printed as part of the platform (no Bodenplatte bolt holes)
+
 plate_t    = 6;     // plate thickness (upstream cable tidy height)
-m3_screw_clear_d = 3.4;   // M3 clearance through the plate
-screw_cbore_d    = 6.4;   // counterbore for the M3 head (d 5.5); opens into the can cut-out (tangent at 6.0 = non-manifold)
-screw_cbore_h    = 3;     // counterbore depth -> 3 mm under the head, M3x10
+motor_screw_clear_d = 4.4;   // M4 clearance through the plate (motor tabs + body m4_selftap_hole)
+screw_cbore_d    = 8.4;   // counterbore for the M4 head (cap d 7 / button d 7.6); > boss d 8, opens into the can cut-out
+screw_cbore_h    = 3;     // counterbore depth -> 3 mm under the head, M4x10
 motor_d    = 29;    // 28BYJ-48 can (d=28) + Spiel (as the tidy)
 conn_box   = [20, 100];  // wire-cover cut-out: x width, y reach from y=-6 (as the tidy)
 
@@ -113,7 +123,7 @@ module mount_plate(){
         // the two Z-motor screws
         for (sx = [-0.5, 0.5])
             translate([sx * screw_sep, 12, -1])
-                cylinder(d = m3_screw_clear_d, h = plate_t + 2, $fn = 24);
+                cylinder(d = motor_screw_clear_d, h = plate_t + 2, $fn = 24);
         // head counterbores (head side = top, z = plate_t)
         for (sx = [-0.5, 0.5])
             translate([sx * screw_sep, 12, plate_t - screw_cbore_h])
@@ -154,14 +164,14 @@ module web(){
     }
 }
 
-module turntable_mount_plate(){
+module turntable_mount_plate(integrated = integrated){
     difference(){
         union(){
             in_tidy_frame() mount_plate();
             web();
             base_plate();
         }
-        stand_holes();
+        if (!integrated) stand_holes();
     }
 }
 

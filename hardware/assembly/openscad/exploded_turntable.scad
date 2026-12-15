@@ -12,7 +12,7 @@
 // (dovetail arm + condenser) rides on the body head.
 //   base plate -> slewing hub/bearing -> rotating platform
 //     -> electronics-drawer housing (behind the column) + drawer
-//     -> printable Befestigungsebene adapter (Bodenplatte on the platform + Aufhängung on the Z-motor screws)
+//     -> Befestigungsebene adapter (printed in one piece with the platform; Aufhängung on the Z-motor screws)
 //     -> tilted microscope (+ OpenFlexure illumination module)
 //     -> fixed central group (column + hub cap + raised ring board)
 //     -> bioreactor chips hanging inward (every station).
@@ -156,9 +156,10 @@ if (!mesoscope_only) {
 }
 // drawer housing + drawer behind the column (world-coord STL, on the platform top)
 translate(ez(ex_stand)) rotate([0, 0, carousel]) housing_and_drawer();
-// printable Befestigungsebene adapter: world-coord STL (Bodenplatte on the
-// platform top), its own explosion layer below the body.
-translate(ez(ex_bracket))
+// Befestigungsebene adapter: since 2026-12-15 printed AS PART OF the platform
+// (turntable_platform_mesoscope.stl), so in the full scene it rides on the
+// platform layer; the mesoscope-only cut keeps it on its own layer.
+translate(ez(mesoscope_only ? ex_bracket : ex_platform))
     rotate([0, 0, carousel])
         coloured_render([0.90, 0.60, 0.30]) import(ADAPTER_STL, convexity=8);
 // tilted body (+ optical-axis guide)

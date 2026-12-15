@@ -17,7 +17,8 @@
 # build_stand.sh / build_optics.sh.
 #
 # Usage:
-#   ./build_mount_plate.sh
+#   ./build_mount_plate.sh [all|adapter|platform]   (platform = turntable platform
+#                                                   with the adapter in one piece)
 
 set -euo pipefail
 
@@ -52,14 +53,27 @@ echo "Output dir:   ${OUTPUT_DIR}"
 echo "OpenSCAD:     ${OPENSCAD_CMD}"
 echo ""
 
-OUTPUT_FILE="${OUTPUT_DIR}/turntable_mount_plate_mesoscope.stl"
-echo "--- Building turntable_mount_plate ---"
-echo "    Output: ${OUTPUT_FILE}"
-"${OPENSCAD_CMD}" -o "${OUTPUT_FILE}" \
-    "${UPSTREAM_DIR}/openscad/turntable_mount_plate.scad" 2>&1 || {
-    echo "ERROR: OpenSCAD build failed for turntable_mount_plate."
-    exit 1
+TARGET="${1:-all}"
+
+build() {  # build <entry scad in the clone> <output stl> [-D ...]
+    local entry="$1" out="$2"; shift 2
+    echo "--- Building $(basename "${out}") ---"
+    "${OPENSCAD_CMD}" -o "${out}" "$@" "${UPSTREAM_DIR}/openscad/${entry}" 2>&1 || {
+        echo "ERROR: OpenSCAD build failed for ${entry}."; exit 1; }
+    echo "    Done: $(du -h "${out}" | cut -f1)"
 }
-echo "    Done: $(du -h "${OUTPUT_FILE}" | cut -f1)"
+
+# separate adapter (bench / upright use)
+if [ "${TARGET}" = adapter ] || [ "${TARGET}" = all ]; then
+    build turntable_mount_plate.scad "${OUTPUT_DIR}/turntable_mount_plate_mesoscope.stl"
+fi
+# turntable platform with the adapter printed in one piece (default since
+# 2026-12-15): carousel + drive sources copied alongside so the `use`s resolve
+if [ "${TARGET}" = platform ] || [ "${TARGET}" = all ]; then
+    cp "${SCRIPT_DIR}/turntable_carousel_mesoscope.scad" \
+       "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" \
+       "${SCRIPT_DIR}/turntable_platform_integrated_mesoscope.scad" "${UPSTREAM_DIR}/openscad/"
+    build turntable_platform_integrated_mesoscope.scad "${OUTPUT_DIR}/turntable_platform_mesoscope.stl"
+fi
 echo ""
 echo "=== Build complete ==="

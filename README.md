@@ -103,9 +103,9 @@ microscope (Raspberry Pi 5 + Hailo-8 NPU + HQ Camera, OpenFlexure stack).
     - [x] Generate custom optics module STLs with OpenSCAD (125mm and 150mm variants)
     - [x] Print optics module (`optics_hq_125_rms_threaded`, PETG) and electronics drawer
     - [x] Z-only main body (XY stage, enclosure and objective ring removed) — STL generated
-    - [x] Befestigungsebene adapter (platform ↔ Z-motor screws) — STL generated (2026-12-11/15)
+    - [x] Befestigungsebene adapter (platform ↔ Z-motor screws) — test print fits (M4), now printed in one piece with the platform (2026-12-15)
     - [x] Turntable carousel parts (base, hub, platform, column, ring, drawer housing) — STLs generated (2026-12-15: no stand, axis behind the camera)
-    - [ ] Print + test-fit body, adapter, drawer housing (M3×10 in the M4-designed motor holes still to be tested)
+    - [ ] Print + test-fit body, drawer housing, platform with integrated adapter
     - [ ] Print carousel parts
     - [ ] Assemble optics module with tube lens and IMX477
 - [ ] **Assembly & Calibration**
@@ -186,7 +186,7 @@ the comparison against OpenFlexure reference builds) lives in
 | `optics_hq_150_rms_threaded` | Same for the 150 mm tube lens | ~0.5 EUR | STL (alternative) |
 | `turntable_drawer_housing_mesoscope` | Housing for the electronics drawer, behind the central column (replaces the stand on the turntable) | — | STL |
 | `electronics_drawer_mesoscope` | Drawer for Pi 5 + AI HAT+ + Sangaboard | ~0.7 EUR | Printed |
-| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter: Bodenplatte on the turntable platform + Aufhängung on the Z-motor screws | — | STL, test print pending |
+| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter (Aufhängung on the Z-motor screws); on the turntable it is printed **as part of** `turntable_platform_mesoscope` — the separate part is for bench use | — | Test print fits (M4) |
 | `condenser`, `condenser_lid` | Stock OpenFlexure condenser in the body's illumination dovetail | — | STL |
 | `gear_rad1`, `gear_rad2` | Z-motor gear pair | — | STL |
 | `turntable_{base,hub,platform,column,ring}_mesoscope` | Carousel: base, rotating hub + platform, central column, raised reactor ring | — | STL |
@@ -195,8 +195,8 @@ the comparison against OpenFlexure reference builds) lives in
 ### Fasteners & Consumables
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
-| 2× M3×10 | Aufhängung → body (self-tap into the Z-motor screw holes; holes are upstream M4 — fallback M4 if M3 does not hold) | — | Pending |
-| 14× M3 heat-set insert (short) + M3 screws | Bodenplatte + drawer housing → platform (8), drive ring → base (6) | ~4 EUR | Pending |
+| 2× M4×10 | Aufhängung → body (self-tap into the Z-motor screw holes, upstream M4) | — | Tested |
+| 10× M3 heat-set insert (short) + M3 screws | Drawer housing → platform (4), drive ring → base (6) | ~3 EUR | Pending |
 | M3×25 hex + brass nut + Viton O-ring | Z actuator (OpenFlexure standard) | ~3 EUR | Pending |
 | M4 bolts + M3 set screws | Carousel bolt circles and radial locks | ~5 EUR | Pending |
 

@@ -656,10 +656,9 @@ now in the draft:
   `cable_tidy_body(h, curve_both = true)` in `cable_tidies.scad`): it lies on the
   motor tabs / the body's Z cable-housing top under the screw heads, screws at
   `[±17.5, 12]`, with the tidy's motor-can (Ø29) and wire-cover cut-outs. Unlike
-  the tidy (1.5 mm under the heads) it is a full **6 mm** thick; the heads sit in a 3 mm counterbore (Ø6.4), so **M3×10**
-  screws, self-tapping into the body's selftap holes (upstream `m4_selftap_hole`,
-  i.e. the original construction is laid out for **M4**; whether M3 holds there is
-  still being tested). Its front edge is cut back to the screw line: the printed body
+  the tidy (1.5 mm under the heads) it is a full **6 mm** thick; the heads sit in a 3 mm counterbore, self-tapping into
+  the body's selftap holes (upstream `m4_selftap_hole`). *Update 2026-12-15: M3
+  did not hold; now **M4×10**, Ø8.4 counterbore — see §9.6.* Its front edge is cut back to the screw line: the printed body
   has its own wall rising outward of the tab plane from ~r 4.5 around each screw,
   so only the tidy's d = 8 screw bosses may reach past it.
   (2) **Bodenplatte** — a horizontal **bolt flange** (`bracket_t = 8 mm`) that
@@ -766,6 +765,26 @@ disc r 22–70 PLA/PLA + radial column load from the cantilever) ~0.45 N·m dry
 ~10 s per 60° station; approach every station from the same side to take up the
 gearbox backlash (~1° / 15.6). Fallback: NEMA17 + TMC2209 on the same bracket.
 
+### 9.6 Adapter tested, back to M4, printed in one piece with the platform (2026-12-15)
+
+The adapter test print fits the body; only the screws had to be **M4** (as the
+upstream `m4_selftap_hole` intends — M3 does not hold). The Aufhängung now has
+Ø4.4 holes and a Ø8.4 × 3 mm counterbore (**M4×10**); the counterbore is wider
+than the Ø8 screw boss, so past the screw line it just takes the boss top off and
+the head bears on the full ring below.
+
+Since the fit is confirmed, the adapter is **printed as part of the rotating
+platform**: its Bodenplatte merges into the platform top, the 4 M3 inserts and
+screws go, and the optical-axis height is fixed by one part. The adapter needs
+the upstream libs, so the printable platform comes from
+`turntable_platform_integrated_mesoscope.scad` (carousel `platform_disc()` +
+`turntable_mount_plate(integrated = true)`), built by
+`build_mount_plate.sh platform` (`build_carousel.sh platform` delegates; the bare
+disc is `build_carousel.sh platform_disc`). Re-importing an exported adapter
+STL/OFF into the standalone carousel fails in CGAL ("mesh not closed"), hence the
+direct module call. The separate adapter remains (`build_mount_plate.sh adapter`)
+for bench use. Print the platform flat: the Aufhängung rises vertically (z 48–89).
+
 ### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
 
 In the tilted pose the microscope rests on its **Z-motor face**, so the
@@ -816,10 +835,9 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       cable tidy (upstream `z_cable_tidy_frame` + `cable_tidy_body`, on the Z-motor's
       own screws) + horizontal Bodenplatte on the stand (4× M3) + short Steg;
       collision-checked against body, motor and stand STLs.
-- [ ] Print + test-fit the adapter; stiffen the U-arms (ribs) if the body sags.
-- [ ] Test M3×10 in the body's motor-screw holes: the original construction is
-      laid out for M4 (`m4_selftap_hole`); if M3 does not hold, go back to M4
-      (plate hole 4.5, counterbore ~Ø8.4 → needs larger bosses).
+- [x] Print + test-fit the adapter (2026-12-15): fits; **M3 does not hold** in the
+      body's `m4_selftap_hole` → back to **M4** (§9.6).
+- [x] Adapter integrated into the turntable platform (§9.6).
 - [x] **No stand, drawer housing behind the column, `pivot_y = −75`** (§9.4, 2026-12-15).
 - [ ] Measure the real HQ camera depth behind the C-mount seat (column clearance
       assumes ~29 mm; deeper → move `pivot_y` further back).

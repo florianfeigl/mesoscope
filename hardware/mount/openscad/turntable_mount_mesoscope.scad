@@ -233,7 +233,8 @@ module turntable_platform(theta) {
 }
 
 // Rotating mount group (2026-12-15, no stand): the printable Befestigungsebene
-// ADAPTER straight on the platform + the electronics-drawer HOUSING behind the
+// ADAPTER (printed in one piece with the platform since 2026-12-15; the separate
+// adapter STL is drawn here for colour) + the electronics-drawer HOUSING behind the
 // central column with the real drawer inside. Adapter and housing STLs are
 // modelled in WORLD / turntable-scene coords, so they import with no transform
 // beyond the shared carousel rotation and co-register with the body.

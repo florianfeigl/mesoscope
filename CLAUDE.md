@@ -47,13 +47,14 @@ ansible vps -m ping -i inventory/hosts.yml           # connectivity check
 ### Build 3D-printed parts (OpenSCAD)
 STLs are written to `hardware/stl/models/`. All scripts take an `OPENSCAD` env var to override
 the binary. Most scripts need an upstream OpenFlexure clone (they copy custom `.scad` overrides
-into it before rendering); `build_rack.sh`, `build_carousel.sh` are the exceptions — **standalone**.
+into it before rendering); `build_rack.sh`, `build_carousel.sh` are the exceptions — **standalone**
+(except the carousel `platform`, which carries the integrated adapter).
 ```bash
 hardware/optics/openscad/build_optics.sh [125|150|all]   # tube-lens optics module (upstream clone)
 hardware/stand/openscad/build_stand.sh                    # Pi5+AI-HAT+Sangaboard stand (upstream clone)
 hardware/body/openscad/build_body.sh [mesoscope|original|all]  # Z-focus-only body, no XY stage (upstream clone)
-hardware/mount/openscad/build_mount_plate.sh              # turntable Befestigungsebene adapter: Bodenplatte on the turntable platform + Aufhängung on Z-motor screws in place of the cable tidy (upstream clone)
-hardware/mount/openscad/build_carousel.sh [all|base|hub|platform|column|ring|drawer_housing|drive]  # printable turntable carousel parts, drawer housing, GT2 drive (STANDALONE)
+hardware/mount/openscad/build_mount_plate.sh [all|adapter|platform]  # Befestigungsebene adapter (Aufhängung on the Z-motor screws in place of the cable tidy); `platform` = turntable platform with the adapter printed in one piece (upstream clone)
+hardware/mount/openscad/build_carousel.sh [all|base|hub|platform|platform_disc|column|ring|drawer_housing|drive]  # turntable carousel parts, drawer housing, GT2 drive (STANDALONE except `platform` → build_mount_plate.sh)
 hardware/rails/openscad/build_rack.sh [N]                 # RAILS parametric bioreactor rack (STANDALONE, default N=3)
 ```
 Clone the upstream with:

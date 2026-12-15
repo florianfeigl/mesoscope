@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build the printable turntable carousel (Drehteller) part STLs for the mesoscope.
 #
-# STANDALONE: like hardware/rails/openscad/build_rack.sh and
+# STANDALONE (except `platform`, which carries the integrated adapter and is
+# delegated to build_mount_plate.sh / the upstream clone): like
+# hardware/rails/openscad/build_rack.sh and
 # hardware/gears/openscad/build_gears.sh, this needs NO upstream OpenFlexure
 # clone. turntable_carousel_mesoscope.scad has no upstream dependency.
 #
@@ -61,12 +63,16 @@ build_part() {   # part [scad_file [scad_part]]
 case "${WHICH}" in
     base)     build_part base ;;
     hub)      build_part hub ;;
-    platform) build_part platform ;;
+    # platform carries the integrated adapter (needs the upstream libs) -> built
+    # by build_mount_plate.sh; `platform_disc` = the bare disc, standalone
+    platform) "${SCRIPT_DIR}/build_mount_plate.sh" platform ;;
+    platform_disc) build_part platform ;;
     column)   build_part column ;;
     ring)     build_part ring ;;
     drawer_housing) build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing ;;
     drive)    for p in ring bracket pulley hall; do build_part "drive_$p" "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" "$p"; done ;;
-    all)      for p in base hub platform column ring; do build_part "$p"; done
+    all)      for p in base hub column ring; do build_part "$p"; done
+              "${SCRIPT_DIR}/build_mount_plate.sh" platform
               build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing
               for p in ring bracket pulley hall; do build_part "drive_$p" "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" "$p"; done ;;
     *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring | drawer_housing | drive)"; exit 1 ;;
