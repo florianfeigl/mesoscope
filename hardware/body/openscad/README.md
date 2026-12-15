@@ -37,6 +37,10 @@ and the turntable mount plate. The X/Y wall box and inner base plate are gone.
   **Z-motor's own two screws** (in place of the front cable tidy); no real part bolts to the base lugs
   (the rail mount is massing on a generic adapter). Module definition kept (stand lib
   `use`s it); only the call in `mesoscope_walls_and_z_casing` was dropped.
+- **Z cable-housing pockets restored** (2026-12-15) — `main_body()` now subtracts
+  `z_cable_housing_cutout()` again, as upstream does. Without it the two wings
+  beside the Z motor were solid, leaving no room for the 28BYJ-48's wire cover and
+  connector, so the motor could not be seated on its lugs.
 - **objective ring** (2026-12-15) — of `internal_xy_structure` (the inner wall
   ring around the objective) only its back segment is kept
   (`objective_wall_anchor`, |x| ≤ 12, y ≥ 22): measured from the rendered

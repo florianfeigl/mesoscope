@@ -723,6 +723,12 @@ module main_body(params, version_string){
                 z_brace(params);
             }
             z_axis_casing_cutouts(params);
+            // Z motor connector/cable pockets in the two cable-housing wings
+            // beside the Z motor (as upstream actuator_walls_and_z_casing). They
+            // were missing (2026-12-01..15): the wings were solid, so the
+            // 28BYJ-48's wire cover/connector had no room and the motor could
+            // not sit on its lugs. Restored 2026-12-15.
+            z_cable_housing_cutout(params);
         }
         complete_z_actuator(params);
     }
