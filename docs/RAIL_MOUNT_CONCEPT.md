@@ -783,7 +783,7 @@ the upstream libs, so the printable platform comes from
 disc is `build_carousel.sh platform_disc`). Re-importing an exported adapter
 STL/OFF into the standalone carousel fails in CGAL ("mesh not closed"), hence the
 direct module call. The separate adapter remains (`build_mount_plate.sh adapter`)
-for bench use. Print the platform flat: the Aufhängung rises vertically (z 48–89).
+for bench use. Print the platform flat: the Aufhängung rises vertically (z 48–89). The integrated variant has **no Bodenplatte** at all — the web hulls the Aufhängung's cross-bar straight down into the platform top (the 8 mm flange only mattered as a bolt flange).
 
 ### 9.7 Z motor lugs with captive M3 nuts (2026-12-15)
 
@@ -853,6 +853,13 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       body's `m4_selftap_hole` → M4 (§9.6), then M3 into captive nuts (§9.7).
 - [x] Adapter integrated into the turntable platform (§9.6).
 - [x] **No stand, drawer housing behind the column, `pivot_y = −75`** (§9.4, 2026-12-15).
+- [ ] **Focus depth (test first, 2026-12-15):** the design focuses on the chip
+      WINDOW face (sample plane = R_window 150); the samples sit at the chip
+      CENTRE, 8 mm deeper. Reaching it needs the window ~8/n closer (n 1.33–1.52
+      → 5.3–6.0 mm), i.e. a working distance > ~5.5–6 mm; the 10×/0.30 (≈5–5.6 mm,
+      unverified) is at/over the limit and corrected for 0.17 mm glass. If the test
+      fails: thin window in front of the sample chamber, or a long-WD objective
+      (4×/0.10, 10× LWD) + ring moved in by depth/n.
 - [ ] Measure the real HQ camera depth behind the C-mount seat (column clearance
       assumes ~29 mm; deeper → move `pivot_y` further back).
 - [ ] Confirm the **real CoG** in the tilted pose (the drawer housing behind the

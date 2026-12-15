@@ -67,6 +67,7 @@ HOUSING_STL = str(STL, "turntable_drawer_housing_mesoscope.stl");
 DR_PLACE    = [-(-5.5 + 91) / 2, -103, plat_top + 3];   // drawer frame in world
 DRAWER_STL  = str(STL, "electronics_drawer_mesoscope.stl");
 ADAPTER_STL = str(STL, "turntable_mount_plate_mesoscope.stl");
+PLATFORM_STL = str(STL, "turntable_platform_mesoscope.stl");   // with the integrated adapter
 params     = render_params();
 
 // board heights inside the drawer (hardware/stand/openscad/microscope_stand_readme.md)
@@ -152,16 +153,19 @@ module housing_and_drawer() {
 if (!mesoscope_only) {
     base_plate();
     translate(ez(ex_hub))      { hub_bearing(); turntable_drive(carousel); }
-    translate(ez(ex_platform)) turntable_platform(carousel);
+    // real platform STL: disc + the integrated adapter (no Bodenplatte)
+    translate(ez(ex_platform)) rotate([0, 0, carousel])
+        coloured_render([0.85, 0.75, 0.20]) import(PLATFORM_STL, convexity = 8);
 }
 // drawer housing + drawer behind the column (world-coord STL, on the platform top)
 translate(ez(ex_stand)) rotate([0, 0, carousel]) housing_and_drawer();
 // Befestigungsebene adapter: since 2026-12-15 printed AS PART OF the platform
 // (turntable_platform_mesoscope.stl), so in the full scene it rides on the
 // platform layer; the mesoscope-only cut keeps it on its own layer.
-translate(ez(mesoscope_only ? ex_bracket : ex_platform))
-    rotate([0, 0, carousel])
-        coloured_render([0.90, 0.60, 0.30]) import(ADAPTER_STL, convexity=8);
+if (mesoscope_only)
+    translate(ez(ex_bracket))
+        rotate([0, 0, carousel])
+            coloured_render([0.90, 0.60, 0.30]) import(ADAPTER_STL, convexity=8);
 // tilted body (+ optical-axis guide)
 translate(ez(ex_scope)) {
     microscope(carousel);

@@ -38,7 +38,7 @@
 //
 // INTEGRATED (default since 2026-12-15): the adapter is printed as part of the
 // turntable platform -- turntable_platform_integrated_mesoscope.scad calls
-// turntable_mount_plate(integrated = true) (no Bodenplatte bolt holes) next to
+// turntable_mount_plate(integrated = true) (NO Bodenplatte: the web stands directly on the platform top) next to
 // the carousel's platform_disc(); build_mount_plate.sh builds it in the upstream
 // clone (re-importing an exported STL/OFF fails in CGAL: "mesh not closed").
 // The separate adapter stays buildable (build_mount_plate.sh adapter).
@@ -167,8 +167,10 @@ module turntable_mount_plate(integrated = integrated){
     difference(){
         union(){
             in_tidy_frame() mount_plate();
-            web();
-            base_plate();
+            web();   // hulls the cross-bar straight down to plat_top
+            // Bodenplatte only on the separate adapter: integrated, the web
+            // roots directly in the platform top (2026-12-15)
+            if (!integrated) base_plate();
         }
         if (!integrated) stand_holes();
     }
