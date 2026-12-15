@@ -164,7 +164,7 @@ col_r      = 22;   // fixed central column outer radius
 col_gap    = 6;    // running clearance: column -> rotating bore
 hub_bore_r = col_r + col_gap;          // rotating bore (28) -> clears the column
 hub_bearing_r = 70;                    // slewing-ring outer radius
-platform_r = 138;                      // rotating platform: carries adapter (pads r<=132) + drawer housing
+platform_r = 145;                      // rotating platform: adapter (pads r<=132), drawer housing, drive bracket
 
 // Reactor ring board — RAISED above the body; chips hang DOWN to the axis.
 ring_gap    = 14;                       // clear gap: body top -> ring board underside
@@ -357,6 +357,20 @@ module ring_hub_cap() {
                 cube([spoke_w, bridge_in_r - cap_r + 4, spoke_h]);
 }
 
+// Turntable DRIVE (turntable_drive_mesoscope.scad, world-coord STLs): FIXED GT2
+// ring on the base around the hub; ROTATING 28BYJ-48 bracket + printed pinion +
+// hall holder under the platform (the motor walks around the fixed ring).
+module turntable_drive(theta) {
+    color([0.80,0.80,0.84]) import("../../stl/models/turntable_drive_ring_mesoscope.stl", convexity=6);
+    rotate([0,0,theta]) {
+        color([0.35,0.35,0.40]) import("../../stl/models/turntable_drive_bracket_mesoscope.stl", convexity=6);
+        color([0.90,0.60,0.30]) import("../../stl/models/turntable_drive_pulley_mesoscope.stl", convexity=6);
+        color([0.30,0.60,0.30]) import("../../stl/models/turntable_drive_hall_mesoscope.stl", convexity=6);
+        // 28BYJ-48 can (massing): shaft at r 132 on +X, can 8 mm inward, z 25..44
+        color([0.55,0.55,0.60]) translate([132 - 8, 0, 25]) cylinder(d = 28, h = 19);
+    }
+}
+
 module counterweight(theta) {
     if (cw_enable)
     rotate([0,0,theta])
@@ -370,6 +384,7 @@ module counterweight(theta) {
 base_plate();
 hub_bearing();
 turntable_platform(carousel_angle);
+turntable_drive(carousel_angle);
 microscope_stand(carousel_angle);
 microscope(carousel_angle);
 counterweight(carousel_angle);

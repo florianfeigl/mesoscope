@@ -31,6 +31,10 @@ part = "all";
 $fn = 96;
 EPS = 0.05;
 
+// drive (fixed GT2 ring on the base, motor bracket + hall holder under the
+// platform): only its cut-out modules are used here
+use <turntable_drive_mesoscope.scad>
+
 // ========= KEEP IN SYNC with turntable_mount_mesoscope.scad =========
 // (driving geometry — change there first, mirror here)
 pivot_y      = -75;   // 2026-12-15: axis behind the HQ camera (was -32)
@@ -44,7 +48,7 @@ gp_t         = 8;     // base plate thickness (massing: top face z = 0)
 hub_top      = 40;    // platform/hub top z
 col_r        = 22;    // central column OUTER radius (= plain-bearing running surface)
 hub_bearing_r= 70;    // slewing hub outer radius
-platform_r   = 138;   // rotating platform radius (carries adapter pads r<=132 + drawer housing, 2026-12-15)
+platform_r   = 145;   // rotating platform radius (adapter pads r<=132, drawer housing, drive bracket to r 140)
 bridge_in_r  = R_window - 4;            // 146  ring board inner radius
 bridge_out_r = R_window + reactor_t + 8;// 174  ring board outer radius
 bridge_t     = 8;     // ring board thickness
@@ -117,6 +121,8 @@ module part_base() {
         translate([0,0,-plate_t-EPS]) cylinder(r = col_bore_r, h = plate_t + 2*EPS);
         // column-foot bolt circle (4x M4), through the plate
         bolt_ring(foot_bolt_r, 4, bolt_d, -plate_t, plate_t);
+        // fixed GT2 drive ring: 6x M3 from below (countersunk)
+        drive_base_cuts(plate_t);
         // lightening beyond the hub thrust zone (keep solid out to r=78).
         // Two rings separated by a solid web (inner edge 116 vs 120) so the hole
         // circles never touch -> stays a single manifold solid.
@@ -168,6 +174,8 @@ module part_platform() {
         // M3 heat-set inserts: adapter Bodenplatte + drawer housing feet
         for (p = concat(adapter_inserts, housing_inserts))
             translate([p.x, p.y, z0 + plat_t - insert_h]) cylinder(d = insert_d, h = insert_h + EPS, $fn = 24);
+        // drive: motor-can pocket + bracket bolts + hall-holder bolt
+        drive_platform_cuts();
         // lightening ring in the free band r 91..109 (inserts sit at r 52/77 and r 121/127)
         if (lighten) lighten_holes(100, 9, 16, z0, plat_t, phase = 11.25);
     }

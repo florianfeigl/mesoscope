@@ -151,7 +151,7 @@ module housing_and_drawer() {
 // turntable infrastructure (dropped for the mesoscope-only figure)
 if (!mesoscope_only) {
     base_plate();
-    translate(ez(ex_hub))      hub_bearing();
+    translate(ez(ex_hub))      { hub_bearing(); turntable_drive(carousel); }
     translate(ez(ex_platform)) turntable_platform(carousel);
 }
 // drawer housing + drawer behind the column (world-coord STL, on the platform top)

@@ -96,7 +96,7 @@ microscope (Raspberry Pi 5 + Hailo-8 NPU + HQ Camera, OpenFlexure stack).
     - [x] 3× 28BYJ-48 stepper motors + ULN2003 boards (1 used for Z focus)
     - [x] TMC2209 stepstick (bought for the rail axis; turntable drive still open)
     - [ ] Arduino Nano (DIY Sangaboard) for the Z motor
-    - [ ] Turntable drive (motor + transmission) — not designed yet
+    - [ ] Turntable drive parts: closed GT2 6 mm belt 572 mm, 6×3 mm magnet, A3144 hall sensor (motor: spare 28BYJ-48)
 - [ ] **3D Printing**
     - [x] Verify objective type (160 mm finite conjugate) and parfocal distance (see OPTICS_MODULE.md)
     - [x] Clone OpenFlexure repo (`hq_camera` branch) and set `CAMERA = "picamera_hq"` + tube lens params
@@ -169,8 +169,10 @@ the comparison against OpenFlexure reference builds) lives in
 | ULN2003 Driver Board | Unipolar stepper driver (bundled with the motors) | ~1 EUR | On hand (3×) |
 | Arduino Nano (ATmega328p) | Sangaboard-compatible controller (DIY, same firmware) | ~5 EUR | Pending |
 | Jumper wires + USB cable (Mini-B) | Nano ↔ ULN2003, Pi 5 ↔ Nano | ~6 EUR | Pending |
-| TMC2209 stepstick | Bought for the rail axis; reuse for the turntable drive open | ~4 EUR | On hand |
-| Turntable drive | Stepper + transmission for the Drehteller | — | Not designed yet |
+| TMC2209 stepstick | Bought for the rail axis; fallback driver if the turntable needs a NEMA17 | ~4 EUR | On hand |
+| Turntable drive | Spare 28BYJ-48 on the free Sangaboard channel, orbiting GT2 belt (fixed 250 T ring, 16 T pinion, 15.6:1) | — | Designed (STL) |
+| GT2 closed belt 6 mm, 572 mm | Turntable drive belt | ~5 EUR | Pending |
+| A3144 hall sensor + 6×3 mm magnet | Turntable homing | ~2 EUR | Pending |
 
 > The XY flexure stage is gone (Z-only body), so only one motor channel is used for the
 > microscope itself. The turntable bearing is a **printed plain bearing** (hub runs on the
@@ -187,13 +189,14 @@ the comparison against OpenFlexure reference builds) lives in
 | `turntable_mount_plate_mesoscope` | Befestigungsebene adapter: Bodenplatte on the turntable platform + Aufhängung on the Z-motor screws | — | STL, test print pending |
 | `condenser`, `condenser_lid` | Stock OpenFlexure condenser in the body's illumination dovetail | — | STL |
 | `gear_rad1`, `gear_rad2` | Z-motor gear pair | — | STL |
-| `turntable_{base,hub,platform,column,ring}_mesoscope` | Carousel: base, rotating hub + platform, central column, raised reactor ring | — | STL (no drive yet) |
+| `turntable_{base,hub,platform,column,ring}_mesoscope` | Carousel: base, rotating hub + platform, central column, raised reactor ring | — | STL |
+| `turntable_drive_{ring,bracket,pulley,hall}_mesoscope` | Drive: fixed GT2 ring, 28BYJ-48 bracket, printed 16 T pinion, hall-sensor holder | — | STL |
 
 ### Fasteners & Consumables
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
 | 2× M3×10 | Aufhängung → body (self-tap into the Z-motor screw holes; holes are upstream M4 — fallback M4 if M3 does not hold) | — | Pending |
-| 8× M3 heat-set insert (short) + M3×10 | Bodenplatte and drawer housing → turntable platform | ~3 EUR | Pending |
+| 14× M3 heat-set insert (short) + M3 screws | Bodenplatte + drawer housing → platform (8), drive ring → base (6) | ~4 EUR | Pending |
 | M3×25 hex + brass nut + Viton O-ring | Z actuator (OpenFlexure standard) | ~3 EUR | Pending |
 | M4 bolts + M3 set screws | Carousel bolt circles and radial locks | ~5 EUR | Pending |
 

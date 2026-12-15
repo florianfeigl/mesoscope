@@ -53,7 +53,7 @@ hardware/optics/openscad/build_optics.sh [125|150|all]   # tube-lens optics modu
 hardware/stand/openscad/build_stand.sh                    # Pi5+AI-HAT+Sangaboard stand (upstream clone)
 hardware/body/openscad/build_body.sh [mesoscope|original|all]  # Z-focus-only body, no XY stage (upstream clone)
 hardware/mount/openscad/build_mount_plate.sh              # turntable Befestigungsebene adapter: Bodenplatte on the turntable platform + Aufhängung on Z-motor screws in place of the cable tidy (upstream clone)
-hardware/mount/openscad/build_carousel.sh [all|base|hub|platform|column|ring|drawer_housing]  # printable turntable carousel parts + drawer housing (STANDALONE)
+hardware/mount/openscad/build_carousel.sh [all|base|hub|platform|column|ring|drawer_housing|drive]  # printable turntable carousel parts, drawer housing, GT2 drive (STANDALONE)
 hardware/rails/openscad/build_rack.sh [N]                 # RAILS parametric bioreactor rack (STANDALONE, default N=3)
 ```
 Clone the upstream with:

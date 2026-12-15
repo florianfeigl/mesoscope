@@ -17,6 +17,8 @@
 #   ./build_carousel.sh ring       # only the reactor ring + cap + spokes
 #   ./build_carousel.sh drawer_housing  # electronics-drawer housing behind the column
 #                                       # (turntable_drawer_housing_mesoscope.scad)
+#   ./build_carousel.sh drive      # GT2 drive: fixed ring, motor bracket, pinion, hall holder
+#                                  # (turntable_drive_mesoscope.scad)
 #
 # Output: hardware/stl/models/turntable_{base,hub,platform,column,ring,drawer_housing}_mesoscope.stl
 
@@ -63,9 +65,11 @@ case "${WHICH}" in
     column)   build_part column ;;
     ring)     build_part ring ;;
     drawer_housing) build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing ;;
+    drive)    for p in ring bracket pulley hall; do build_part "drive_$p" "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" "$p"; done ;;
     all)      for p in base hub platform column ring; do build_part "$p"; done
-              build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing ;;
-    *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring | drawer_housing)"; exit 1 ;;
+              build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing
+              for p in ring bracket pulley hall; do build_part "drive_$p" "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" "$p"; done ;;
+    *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring | drawer_housing | drive)"; exit 1 ;;
 esac
 
 echo ""

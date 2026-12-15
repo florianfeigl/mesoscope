@@ -744,6 +744,28 @@ housing flush on the platform, no body/optics overlap with the adapter, drawer
 free in the housing, column free in the ring cap, rotating parts ≤ r 140 at chip
 height vs. chips from r 150, housing top z 114.5 below the chips (z 129.8–169.8).
 
+### 9.5 Turntable drive — orbiting GT2 belt, 28BYJ-48 (2026-12-15)
+
+`turntable_drive_mesoscope.scad` (`build_carousel.sh drive`). A **fixed GT2
+ring (250 T, Ø159)** stands on the base around the hub (riser outside the hub's
+thrust disc, 6× M3 from below into heat-set inserts). A **28BYJ-48 hangs under
+the rotating platform** at r ≈ 132 in a bracket (radial slots = belt tension,
+can rises into a platform pocket) with a **printed 16 T pinion** on its D-shaft;
+a **closed GT2 6 mm loop (572 mm)** runs from the pinion around the fixed ring,
+so the motor walks round the ring and carries the platform. Everything electrical
+rotates with the head (Pi, Sangaboard, camera, drive motor, home sensor) — only
+**power** crosses the joint (twist-limited service loop, 6 stations = 300°, no
+slip ring). The motor runs on the Sangaboard's free channel, so OpenFlexure sees
+the rotation as a stage axis. **Homing:** 6×3 mm magnet in the ring's top lip,
+A3144 hall sensor in a holder under the platform (at carousel 0).
+
+Torque estimate: rotating mass ~1.0–1.2 kg; plain-bearing friction (hub thrust
+disc r 22–70 PLA/PLA + radial column load from the cantilever) ~0.45 N·m dry
+(μ 0.5, pessimistic), ~0.13 N·m greased. 28BYJ-48 pull-in ~34 mN·m × 15.6 =
+**~0.53 N·m**. Resolution 32 000 steps/rev (0.011°, ~0.03 mm at the chip),
+~10 s per 60° station; approach every station from the same side to take up the
+gearbox backlash (~1° / 15.6). Fallback: NEMA17 + TMC2209 on the same bracket.
+
 ### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
 
 In the tilted pose the microscope rests on its **Z-motor face**, so the
@@ -803,8 +825,8 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       assumes ~29 mm; deeper → move `pivot_y` further back).
 - [ ] Confirm the **real CoG** in the tilted pose (the drawer housing behind the
       column is the counterweight; lever grows at `pivot_y = −75`).
-- [ ] Rotary drive choice (slewing ring + stepper/worm) sized for the cantilever
-      moment; self-locking preferred (hold station without current).
+- [x] Rotary drive (§9.5): orbiting GT2 belt, 28BYJ-48, fixed 250 T ring + 16 T pinion.
+- [ ] Print + test the drive: belt tension, torque reserve (grease the thrust face), hall homing.
 - [ ] Cabling across the rotating joint: slip ring vs. twist-limited service loop
       with return-to-home (bore `hub_bore_r = 28` around the fixed column). Scan
       arc is now full 360° (no station sacrificed).
