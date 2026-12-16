@@ -78,6 +78,7 @@
 // default_params() (microscope_parameters.scad), condenser_pos()/condenser_z()
 // (librender/assembly_parameters.scad) and place_part() (librender/render_utils.scad).
 use <../../../sources/openflexure-microscope/openscad/libs/microscope_parameters.scad>
+use <turntable_lift_mesoscope.scad>   // head lift: rods, lead screw, 28BYJ (lift_hardware)
 use <../../../sources/openflexure-microscope/openscad/libs/illumination.scad>
 use <../../../sources/openflexure-microscope/rendering/librender/assembly_parameters.scad>
 use <../../../sources/openflexure-microscope/rendering/librender/render_utils.scad>
@@ -145,7 +146,7 @@ port_dx    = 30;
 // ===================== STRUCTURE HEIGHTS =====================
 gp_t      = 8;     // base plate (Grundplatte) thickness, top face at z = 0
 hub_top   = 40;    // z of the hub top flange = rotating platform underside
-plat_t    = 8;     // rotating platform thickness (M3 heat-set inserts)
+plat_t    = 8;     // rotating platform thickness (M3 captive nuts from below)
 plat_top  = hub_top + plat_t;          // world z of the platform top (48)
 // NO STAND (2026-12-15): the printable Befestigungsebene ADAPTER bolts straight
 // onto the platform (its Bodenplatte underside = plat_top) and carries the
@@ -242,7 +243,11 @@ module turntable_platform(theta) {
 dr_place = [-(-5.5 + 91) / 2, -27.5 - 3 - 0.5 - 72, plat_top + 3];
 module microscope_stand(theta) {
     rotate([0,0,theta]) {
-        color([0.90,0.60,0.30]) import("../../stl/models/turntable_mount_plate_mesoscope.stl", convexity=8);
+        // head-lift carriage (Aufhängung + beam + LM8UU housings, nominal height)
+        // + its fixed guides/drive (2026-12-15)
+        color([0.90,0.60,0.30]) import("../../stl/models/turntable_lift_carriage_mesoscope.stl", convexity=8);
+        color([0.35,0.35,0.40]) import("../../stl/models/turntable_lift_bracket_mesoscope.stl", convexity=6);
+        lift_hardware();
         color([0.35,0.35,0.40]) import("../../stl/models/turntable_drawer_housing_mesoscope.stl", convexity=8);
         color([0.30,0.55,0.85]) translate(dr_place)
             import("../../stl/models/electronics_drawer_mesoscope.stl", convexity=8);

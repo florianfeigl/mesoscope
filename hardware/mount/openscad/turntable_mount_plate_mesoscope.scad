@@ -7,7 +7,7 @@
 //      STRAIGHT onto the rotating turntable platform (no stand any more; the
 //      electronics drawer moved behind the central column, see
 //      turntable_drawer_housing_mesoscope.scad): four M3 on the upstream
-//      base_mounting_holes pattern into heat-set inserts in the platform,
+//      base_mounting_holes pattern into captive nuts in the platform,
 //      cap-head counterbores on top.
 //   3. STEG — the plate's lower cross-bar (the bottom of the U, below the
 //      wire-cover cut-out) ends only ~2.5 mm above the Bodenplatte and has no
@@ -56,6 +56,7 @@ use <libs/main_body_structure.scad>
 use <libs/utilities.scad>
 use <libs/z_axis.scad>
 use <cable_tidies.scad>
+use <turntable_lift_mesoscope.scad>   // head-lift layout functions (lift_*)
 
 $fn = 48;
 params = default_params();
@@ -68,6 +69,7 @@ oa_z    = plat_top + adapter_oa_dz;   // world z of the optical axis (149.78)
 
 // --- plate parameters ---
 integrated = false;  // true: variant printed as part of the platform (no Bodenplatte bolt holes)
+part = "adapter";    // adapter | carriage (head-lift carriage, default on the turntable since 2026-12-15)
 
 plate_t    = 6;     // plate thickness (upstream cable tidy height)
 motor_screw_clear_d = 3.4;   // M3 clearance (motor tabs -> captive M3 nuts in the body's lugs, 2026-12-15)
@@ -86,7 +88,7 @@ cbore_h          = 4;
 stand_mate_z     = plat_top;                       // Bodenplatte underside on the platform
 base_t           = 8;                              // Bodenplatte thickness
 pad_r            = 5;                              // bolt-pad radius around each stand hole
-nut_reach        = 1;                              // holes run 1 mm past the underside (clean cut; inserts are in the platform)
+nut_reach        = 1;                              // holes run 1 mm past the underside (clean cut; nuts are in the platform)
 
 echo(stand_holes_world = [for (h = base_mounting_holes(params)) [h.x, h.y - pivot_y, stand_mate_z]]);
 
@@ -176,4 +178,65 @@ module turntable_mount_plate(integrated = integrated){
     }
 }
 
-turntable_mount_plate();
+// --- HEAD-LIFT CARRIAGE (2026-12-15) -----------------------------------------
+// The Aufhängung (unchanged, on the Z-motor screws) + a cross-beam under it +
+// two LM8UU housings on the Ø8 rods + a tongue with a captive M5 nut on the
+// lead screw. Modelled at the NOMINAL (mid-travel) position, so the optical
+// axis is at oa_z; it moves +- lift_travel(). Layout: turntable_lift_mesoscope.scad.
+// Clearances (checked on the STLs): beam/tongue below the body (body bottom
+// z 68.7), end blocks x >= 40 (body |x| <= 38.9 below z 80), housings outside
+// |x| 42, the Z motor can (x ±14, y >= 111) untouched.
+lm_od   = lift_lm8uu()[0];
+lm_len  = lift_lm8uu()[1];
+hs_wall = 3;
+module carriage_beam(){
+    bz = lift_beam_z();
+    translate([-43, 108, bz[0]]) cube([86, 16, bz[1] - bz[0]]);
+    // end blocks rising to the housings
+    for (sx = [-1, 1]) translate([sx > 0 ? 40 : -43, 108, bz[0]]) cube([3, 16, 80 - bz[0]]);
+}
+module carriage_housings(){
+    z0 = lift_housing_z0();
+    for (p = lift_rod_pos()) translate([p.x, p.y, z0])
+        cylinder(d = lm_od + 2*hs_wall, h = lm_len + 3, $fn = 48);
+}
+module carriage_tongue(){
+    bz = lift_beam_z(); sp = lift_screw_pos();
+    // routed clear of the rod-socket boss on the platform (boss r 8; the
+    // tongue keeps >= 9.2 mm from the rod axis, it dips below the boss top
+    // at the lowest position)
+    hull(){
+        translate([30, 108, bz[0]]) cube([8, 4, bz[1] - bz[0]]);
+        translate([sp.x, sp.y, bz[0]]) cylinder(d = 14, h = bz[1] - bz[0], $fn = 48);
+    }
+}
+module lift_carriage(){
+    bz = lift_beam_z(); sp = lift_screw_pos(); z0 = lift_housing_z0();
+    difference(){
+        union(){
+            in_tidy_frame() mount_plate();
+            hull(){ cross_bar(); translate([-21.5, 108, bz[0]]) cube([43, 16, bz[1] - bz[0]]); }
+            carriage_beam();
+            carriage_housings();
+            carriage_tongue();
+        }
+        // LM8UU bores (pressed in from the top onto a 1.5 mm bottom lip) + rod clearance
+        for (p = lift_rod_pos()) translate([p.x, p.y, 0]) {
+            translate([0, 0, z0 + 1.5]) cylinder(d = lm_od + 0.2, h = 99, $fn = 48);
+            translate([0, 0, z0 - 1]) cylinder(d = lift_rod_d() + 2, h = 99, $fn = 32);
+        }
+        // lead screw clearance + captive M5 nut, open from below (gravity preloads it)
+        translate([sp.x, sp.y, bz[0] - 1]) cylinder(d = 6, h = 99, $fn = 24);
+        translate([sp.x, sp.y, bz[0] - 0.05])
+            cylinder(r = lift_nut()[0] / sqrt(3) + 0.25, h = lift_nut()[1] + 0.2, $fn = 6);
+        // re-open the motor-screw counterbores / can cut-out that the beam hull may close
+        in_tidy_frame() {
+            translate([0, 12, -1]) cylinder(d = motor_d, h = plate_t + 2);
+            for (sx = [-0.5, 0.5]) translate([sx * screw_sep, 12, -1])
+                cylinder(d = motor_screw_clear_d, h = plate_t + 2, $fn = 24);
+        }
+    }
+}
+
+if (part == "carriage") lift_carriage();
+else turntable_mount_plate();

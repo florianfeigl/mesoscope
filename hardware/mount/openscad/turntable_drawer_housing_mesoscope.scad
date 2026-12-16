@@ -16,7 +16,7 @@
 //
 // World axes as turntable_mount_mesoscope.scad / turntable_carousel_mesoscope.scad:
 // Z = yaw axis, platform top at z = plat_top. Modelled in WORLD coordinates.
-// Fastening: 4x M3 into heat-set inserts in the platform (same as the adapter).
+// Fastening: 4x M3×10 into captive nuts on the platform underside.
 // Cables (camera ribbon, Z motor) run from the body around the column into the
 // housing: plan a 300-500 mm HQ camera ribbon (the stock 200 mm one is short).
 //
@@ -30,7 +30,7 @@ EPS = 0.05;
 // ========= KEEP IN SYNC with turntable_carousel_mesoscope.scad =========
 col_r        = 22;     // fixed central column radius
 hub_top      = 40;     // platform underside (hub top flange)
-plat_t       = 8;      // printable platform thickness (heat-set inserts)
+plat_t       = 8;      // printable platform thickness
 plat_top     = hub_top + plat_t;   // 48: parts stand here
 col_clear_r  = 27.5;   // keep-out around the axis (column 22 + platform bore 27.9)
 
@@ -66,7 +66,7 @@ module part_housing() {
             translate([ix0, 7.5 + gap, 29]) cube([-0.6 - ix0, 7, 12]);   // tied to the back wall
             // floor guide rail along the port-wall side
             translate([ix0, -hw, -hw]) cube([ix1 - ix0, hw, hw + 2]);
-            // foot tabs (M3 into platform heat-set inserts)
+            // foot tabs (M3 into captive nuts in the platform)
             for (fx = [ix0 + 6, ix1 - 6]) translate([fx, iy1 - hw + 6, -hw]) cylinder(d = foot_w, h = hw);
             for (fx = [ix0 + 6, ix1 - 6]) translate([fx, -hw - 6, -hw]) cylinder(d = foot_w, h = hw);
             for (fx = [ix0 + 6, ix1 - 6]) hull() {

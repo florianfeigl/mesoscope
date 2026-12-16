@@ -21,8 +21,9 @@
 // take up the 28BYJ gearbox backlash (~1 deg / 15.6 = ~0.06 deg).
 //
 // Parts (world coordinates, same frame as turntable_carousel_mesoscope.scad):
-//   ring     FIXED  GT2 250T ring on a riser, M3 from below through the base
-//                   into heat-set inserts; magnet pocket for homing
+//   ring     FIXED  GT2 250T ring on a riser, countersunk M3×12 from below
+//                   through the base into captive nuts (hex pockets on top of
+//                   the foot flange); magnet pocket for homing
 //   bracket  ROTATING  motor cradle hung under the platform (2x M3, radial
 //                   slots = belt tension); 28BYJ tabs bolted on with 2x M3
 //   pulley   ROTATING  printed GT2 16T pinion for the 28BYJ D-shaft (5 / 3 flat)
@@ -77,10 +78,12 @@ tab_z       = 25;      // tab plane (can bottom when hanging shaft-down)
 // ========= 1) FIXED RING =========
 ring_in_r   = hub_thrust_r + 4;            // 74: clears the rotating thrust disc
 foot_r      = 90;      // riser foot flange outer radius (inside base lightening r 100-16=84? -> see foot_holes)
-foot_t      = 4;
+foot_t      = 5;       // 5: room for a hex nut pocket from the top + 1.6 floor
 ring_top_z  = belt_z0 + band_h + 3;        // solid top lip (magnet pocket) up to z 25
 foot_holes  = [for (i = [0:5]) [82 * cos(15 + i*60), 82 * sin(15 + i*60)]];  // M3 from below
-insert_d    = 4.0;  insert_h = 6;
+m3_clear_d  = 3.4;
+m3_nut_r    = 5.8 / sqrt(3);   // M3 nut AF 5.5 + 0.3 (circumradius)
+m3_nut_h    = 2.7;             // M3 nut 2.4 + 0.3
 magnet_d    = 6.2;  magnet_h = 3.2;
 home_ang    = 180;                          // magnet azimuth (hall sensor sits here at carousel 0)
 hall_r      = ring_pr - 3;                  // 76.6 on the top lip
@@ -115,8 +118,12 @@ module part_ring() {
         }
         // bore (clears the hub)
         translate([0,0,-1]) cylinder(r = ring_in_r, h = ring_top_z + 2);
-        // heat-set inserts, M3 from below through the base
-        for (p = foot_holes) translate([p.x, p.y, -EPS]) cylinder(d = insert_d, h = insert_h, $fn = 24);
+        // M3 from below through the base into captive nuts dropped into hex
+        // pockets from the top (nut z 1.6..4.0: M3×12 countersunk ends flush)
+        for (p = foot_holes) translate([p.x, p.y, 0]) {
+            translate([0, 0, -EPS]) cylinder(d = m3_clear_d, h = foot_t + 2*EPS, $fn = 24);
+            translate([0, 0, 1.6]) rotate(30) cylinder(r = m3_nut_r, h = foot_t, $fn = 6);
+        }
         // home magnet pocket in the top lip
         rotate(home_ang) translate([hall_r, 0, ring_top_z - magnet_h]) cylinder(d = magnet_d, h = magnet_h + EPS, $fn = 32);
     }
@@ -206,8 +213,11 @@ module part_hall() rotate(home_ang) translate([hall_r, 0, 0]) difference() {
     // TO-92 A3144 face-down pocket + lead channel
     translate([-2.2, -2.6, z0 - EPS]) cube([4.4, 5.2, 3.2]);
     translate([-1, -8 - EPS, z0 + 1]) cube([2, 8, 2.5]);
-    // M3 insert from the top (bolt through the platform)
-    translate([0, 5, hub_top - insert_h]) cylinder(d = insert_d, h = insert_h + EPS, $fn = 24);
+    // M3×12 from the platform top into a captive nut; the hex pocket opens to
+    // the +Y face (nut slides in sideways, as the Z motor lugs)
+    translate([0, 5, hub_top - 6]) cylinder(d = m3_clear_d, h = 6 + EPS, $fn = 24);
+    translate([0, 5, hub_top - 4]) hull() for (dy = [0, 6])
+        translate([0, dy, 0]) rotate(30) cylinder(r = m3_nut_r, h = m3_nut_h, $fn = 6);
 }
 
 echo(drive_C = drive_C, ratio = ring_T / pin_T, ring_od = gt2_od(ring_T), belt_L = belt_L,

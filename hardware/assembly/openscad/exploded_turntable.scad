@@ -29,6 +29,7 @@
 //   used to place the trans-illumination condenser past the chip's outer face).
 
 use <../../../hardware/mount/openscad/turntable_mount_mesoscope.scad>
+use <../../../hardware/mount/openscad/turntable_lift_mesoscope.scad>
 // upstream render library for the real stand + electronics drawer
 use <../openscad/libs/utilities.scad>
 use <../openscad/libs/microscope_parameters.scad>
@@ -67,7 +68,9 @@ HOUSING_STL = str(STL, "turntable_drawer_housing_mesoscope.stl");
 DR_PLACE    = [-(-5.5 + 91) / 2, -103, plat_top + 3];   // drawer frame in world
 DRAWER_STL  = str(STL, "electronics_drawer_mesoscope.stl");
 ADAPTER_STL = str(STL, "turntable_mount_plate_mesoscope.stl");
-PLATFORM_STL = str(STL, "turntable_platform_mesoscope.stl");   // with the integrated adapter
+PLATFORM_STL = str(STL, "turntable_platform_mesoscope.stl");   // with the head-lift rod sockets
+CARRIAGE_STL = str(STL, "turntable_lift_carriage_mesoscope.stl");
+LIFT_BRACKET_STL = str(STL, "turntable_lift_bracket_mesoscope.stl");
 params     = render_params();
 
 // board heights inside the drawer (hardware/stand/openscad/microscope_stand_readme.md)
@@ -153,19 +156,29 @@ module housing_and_drawer() {
 if (!mesoscope_only) {
     base_plate();
     translate(ez(ex_hub))      { hub_bearing(); turntable_drive(carousel); }
-    // real platform STL: disc + the integrated adapter (no Bodenplatte)
+    // real platform STL: disc + head-lift rod sockets
     translate(ez(ex_platform)) rotate([0, 0, carousel])
         coloured_render([0.85, 0.75, 0.20]) import(PLATFORM_STL, convexity = 8);
 }
 // drawer housing + drawer behind the column (world-coord STL, on the platform top)
 translate(ez(ex_stand)) rotate([0, 0, carousel]) housing_and_drawer();
-// Befestigungsebene adapter: since 2026-12-15 printed AS PART OF the platform
-// (turntable_platform_mesoscope.stl), so in the full scene it rides on the
-// platform layer; the mesoscope-only cut keeps it on its own layer.
+// Head lift (2026-12-15): rods, lead screw, coupler + 28BYJ bracket stay on the
+// platform layer; the CARRIAGE (Aufhängung + beam + LM8UU housings) gets its own
+// layer below the body. The mesoscope-only cut keeps the plain adapter.
 if (mesoscope_only)
     translate(ez(ex_bracket))
         rotate([0, 0, carousel])
             coloured_render([0.90, 0.60, 0.30]) import(ADAPTER_STL, convexity=8);
+else {
+    translate(ez(ex_platform)) rotate([0, 0, carousel]) {
+        coloured_render([0.35, 0.35, 0.40]) import(LIFT_BRACKET_STL, convexity = 6);
+        lift_hardware(bearings = false);
+    }
+    translate(ez(ex_bracket)) rotate([0, 0, carousel]) {
+        coloured_render([0.90, 0.60, 0.30]) import(CARRIAGE_STL, convexity = 8);
+        lift_hardware(fixed = false);
+    }
+}
 // tilted body (+ optical-axis guide)
 translate(ez(ex_scope)) {
     microscope(carousel);

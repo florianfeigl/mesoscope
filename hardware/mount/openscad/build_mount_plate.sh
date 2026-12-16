@@ -4,7 +4,7 @@
 # (Z) cable tidy; outline + frame from upstream cable_tidies.scad /
 # z_cable_tidy_frame) joined by a short web to a horizontal Bodenplatte that
 # bolts straight onto the turntable platform (4x M3 on the upstream
-# base_mounting_holes pattern into heat-set inserts; no stand since 2026-12-15).
+# base_mounting_holes pattern into captive nuts; no stand since 2026-12-15).
 #
 # Prerequisites:
 #   - OpenSCAD >= 2021.01 installed and in PATH
@@ -17,8 +17,8 @@
 # build_stand.sh / build_optics.sh.
 #
 # Usage:
-#   ./build_mount_plate.sh [all|adapter|platform]   (platform = turntable platform
-#                                                   with the adapter in one piece)
+#   ./build_mount_plate.sh [all|adapter|carriage]   (carriage = head-lift carriage
+#                                                   carrying the Aufhängung)
 
 set -euo pipefail
 
@@ -45,8 +45,9 @@ fi
 
 # body override, so the libs match the printed mesoscope body
 cp "${BODY_DIR}/main_body_structure_mesoscope.scad" "${UPSTREAM_DIR}/openscad/libs/main_body_structure.scad"
-# the adapter entry file
+# the adapter entry file + the lift layout it `use`s
 cp "${SCRIPT_DIR}/turntable_mount_plate_mesoscope.scad" "${UPSTREAM_DIR}/openscad/turntable_mount_plate.scad"
+cp "${SCRIPT_DIR}/turntable_lift_mesoscope.scad" "${UPSTREAM_DIR}/openscad/"
 echo "Custom adapter + body override copied into upstream repo."
 
 echo "Output dir:   ${OUTPUT_DIR}"
@@ -67,13 +68,10 @@ build() {  # build <entry scad in the clone> <output stl> [-D ...]
 if [ "${TARGET}" = adapter ] || [ "${TARGET}" = all ]; then
     build turntable_mount_plate.scad "${OUTPUT_DIR}/turntable_mount_plate_mesoscope.stl"
 fi
-# turntable platform with the adapter printed in one piece (default since
-# 2026-12-15): carousel + drive sources copied alongside so the `use`s resolve
-if [ "${TARGET}" = platform ] || [ "${TARGET}" = all ]; then
-    cp "${SCRIPT_DIR}/turntable_carousel_mesoscope.scad" \
-       "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" \
-       "${SCRIPT_DIR}/turntable_platform_integrated_mesoscope.scad" "${UPSTREAM_DIR}/openscad/"
-    build turntable_platform_integrated_mesoscope.scad "${OUTPUT_DIR}/turntable_platform_mesoscope.stl"
+# head-lift carriage (default on the turntable since 2026-12-15): the
+# Aufhängung + cross-beam + LM8UU housings + M5 nut tongue
+if [ "${TARGET}" = carriage ] || [ "${TARGET}" = all ]; then
+    build turntable_mount_plate.scad "${OUTPUT_DIR}/turntable_lift_carriage_mesoscope.stl" -D 'part="carriage"'
 fi
 echo ""
 echo "=== Build complete ==="

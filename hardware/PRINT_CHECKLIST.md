@@ -94,7 +94,7 @@ Output: `hardware/stl/models/optics_hq_{125,150}_rms.stl`
 - [ ] All parts printed and cleaned (remove supports, brims)
 - [ ] Test fit: optics module on main body dovetail
 - [ ] Test fit: gears on actuator shafts
-- [ ] Insert M2/M3 heat-set inserts where required
+- [ ] Drop M3 nuts into the captive-nut pockets (no heat-set inserts in this build; pull each nut in with its screw)
 - [ ] Verify tube lens seats cleanly in optics module
 - [ ] **Test fit HQ Camera C-mount housing into optics module seat (32 mm OD, 4 mm deep, ~0.3 mm clearance)** — should slide in concentrically
 - [ ] Check IMX477 ribbon cable routing through main body

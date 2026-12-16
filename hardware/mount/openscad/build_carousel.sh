@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the printable turntable carousel (Drehteller) part STLs for the mesoscope.
 #
-# STANDALONE (except `platform`, which carries the integrated adapter and is
-# delegated to build_mount_plate.sh / the upstream clone): like
+# STANDALONE (the head-lift CARRIAGE, which carries the Aufhängung, is built by
+# build_mount_plate.sh carriage in the upstream clone): like
 # hardware/rails/openscad/build_rack.sh and
 # hardware/gears/openscad/build_gears.sh, this needs NO upstream OpenFlexure
 # clone. turntable_carousel_mesoscope.scad has no upstream dependency.
@@ -20,6 +20,7 @@
 #   ./build_carousel.sh drawer_housing  # electronics-drawer housing behind the column
 #                                       # (turntable_drawer_housing_mesoscope.scad)
 #   ./build_carousel.sh drive      # GT2 drive: fixed ring, motor bracket, pinion, hall holder
+#   ./build_carousel.sh lift       # head-lift 28BYJ bracket (turntable_lift_mesoscope.scad)
 #                                  # (turntable_drive_mesoscope.scad)
 #
 # Output: hardware/stl/models/turntable_{base,hub,platform,column,ring,drawer_housing}_mesoscope.stl
@@ -63,19 +64,18 @@ build_part() {   # part [scad_file [scad_part]]
 case "${WHICH}" in
     base)     build_part base ;;
     hub)      build_part hub ;;
-    # platform carries the integrated adapter (needs the upstream libs) -> built
-    # by build_mount_plate.sh; `platform_disc` = the bare disc, standalone
-    platform) "${SCRIPT_DIR}/build_mount_plate.sh" platform ;;
-    platform_disc) build_part platform ;;
+    # platform with the head-lift rod sockets (standalone; lift = true)
+    platform) build_part platform ;;
+    lift)     build_part lift_bracket "${SCRIPT_DIR}/turntable_lift_mesoscope.scad" bracket ;;
     column)   build_part column ;;
     ring)     build_part ring ;;
     drawer_housing) build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing ;;
     drive)    for p in ring bracket pulley hall; do build_part "drive_$p" "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" "$p"; done ;;
-    all)      for p in base hub column ring; do build_part "$p"; done
-              "${SCRIPT_DIR}/build_mount_plate.sh" platform
+    all)      for p in base hub platform column ring; do build_part "$p"; done
+              build_part lift_bracket "${SCRIPT_DIR}/turntable_lift_mesoscope.scad" bracket
               build_part drawer_housing "${SCRIPT_DIR}/turntable_drawer_housing_mesoscope.scad" housing
               for p in ring bracket pulley hall; do build_part "drive_$p" "${SCRIPT_DIR}/turntable_drive_mesoscope.scad" "$p"; done ;;
-    *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring | drawer_housing | drive)"; exit 1 ;;
+    *) echo "ERROR: unknown argument '${WHICH}' (use: all | base | hub | platform | column | ring | drawer_housing | drive | lift)"; exit 1 ;;
 esac
 
 echo ""

@@ -34,6 +34,8 @@ EPS = 0.05;
 // drive (fixed GT2 ring on the base, motor bracket + hall holder under the
 // platform): only its cut-out modules are used here
 use <turntable_drive_mesoscope.scad>
+// head lift (Hubschlitten): rod sockets, coupler passage, motor-bracket bolts
+use <turntable_lift_mesoscope.scad>
 
 // ========= KEEP IN SYNC with turntable_mount_mesoscope.scad =========
 // (driving geometry — change there first, mirror here)
@@ -66,10 +68,15 @@ col_top      = board_top + cap_h - 2;    // 228.91 column/cap top (= massing col
 bearing_clearance = 0.4;   // radial gap: hub bore - column OD (plain bearing fit)
 wall        = 4;           // generic wall
 plate_t     = 8;           // base plate thickness (print)
-plat_t      = 8;           // rotating platform thickness (holds M3 heat-set inserts)
-insert_d    = 4.0;         // M3 heat-set insert hole (short insert, ~5.7 mm long)
-insert_h    = 6;           // insert hole depth from the platform top
-// Platform M3 insert positions (world xy, rotating frame at carousel angle 0):
+plat_t      = 8;           // rotating platform thickness
+// M3 fastening into the platform = captive M3 NUTS (OpenFlexure style, no
+// heat-set inserts): Ø3.4 through hole + hex pocket from the UNDERSIDE; the
+// screw from the top pulls the nut up against the pocket ceiling (M3×10 through
+// a 3 mm foot: tip at depth 7, nut at depth 4.6..7).
+m3_clear_d  = 3.4;
+m3_nut_r    = 5.8 / sqrt(3);   // M3 nut AF 5.5 + 0.3 clearance (circumradius)
+nut_pocket_h= 3.4;         // hex pocket depth from the platform underside
+// Platform M3 nut positions (world xy, rotating frame at carousel angle 0):
 //  - Befestigungsebene adapter Bodenplatte: echo(stand_holes_world) of
 //    turntable_mount_plate_mesoscope.scad (upstream base_mounting_holes, pivot_y -75)
 //  - drawer housing feet: echo(housing_foot_holes) of turntable_drawer_housing_mesoscope.scad
@@ -78,10 +85,14 @@ insert_h    = 6;           // insert hole depth from the platform top
 // printable platform is built by build_mount_plate.sh platform from
 // turntable_platform_integrated_mesoscope.scad (platform_disc() + the adapter);
 // build_carousel.sh platform delegates to it. Here part="platform" gives the
-// disc alone. false -> separate adapter on 4x M3 inserts (adapter_inserts).
-integrated_adapter = true;
-adapter_inserts = [[-37.71, 67.00], [37.71, 67.00], [-61.93, 110.99], [61.93, 110.99]];
-housing_inserts = [[-45.75, -112], [-45.75, -24.5], [39.75, -112], [39.75, -24.5]];
+// disc alone. false -> separate adapter on 4x M3 captive nuts (adapter_nuts).
+integrated_adapter = false;
+// HEAD LIFT (default since 2026-12-15): the Aufhängung rides on a carriage on
+// two rods in sockets on the platform (turntable_lift_mesoscope.scad); the
+// platform then carries only the lift features (standalone again).
+lift = true;
+adapter_nuts = [[-37.71, 67.00], [37.71, 67.00], [-61.93, 110.99], [61.93, 110.99]];
+housing_nuts = [[-45.75, -112], [-45.75, -24.5], [39.75, -112], [39.75, -24.5]];
 bolt_d      = 4.2;         // M4 clearance hole
 set_d       = 3.2;         // M3 set-screw / radial lock hole
 cap_fit     = 0.3;         // radial slip gap: ring hub-cap socket over the column top
@@ -168,7 +179,7 @@ module part_hub() {
 // the column; bolt circle matches the hub. Since 2026-12-15 there is no stand:
 // the Befestigungsebene adapter bolts straight onto the platform (front, +Y) and
 // the electronics-drawer housing sits behind the column (-Y) -- both on M3
-// heat-set inserts pressed in from the top. The housing also balances the
+// screws into captive nuts in hex pockets on the platform underside. The housing also balances the
 // cantilevered body (no separate counterweight).
 module part_platform() {
     z0 = hub_top;
@@ -182,14 +193,23 @@ module platform_disc() {
         translate([0,0,z0-EPS]) cylinder(r = sleeve_or + 1.5, h = plat_t + 2*EPS);
         // bolt circle to the hub top flange (6x M4)
         bolt_ring(hub_bolt_r, 6, bolt_d, z0, plat_t);
-        // M3 heat-set inserts: adapter Bodenplatte + drawer housing feet
-        for (p = concat(integrated_adapter ? [] : adapter_inserts, housing_inserts))
-            translate([p.x, p.y, z0 + plat_t - insert_h]) cylinder(d = insert_d, h = insert_h + EPS, $fn = 24);
+        // M3 captive nuts: adapter Bodenplatte + drawer housing feet
+        for (p = concat((integrated_adapter || lift) ? [] : adapter_nuts, housing_nuts))
+            translate([p.x, p.y, z0 - EPS]) {
+                cylinder(d = m3_clear_d, h = plat_t + 2*EPS, $fn = 24);
+                rotate(30) cylinder(r = m3_nut_r, h = nut_pocket_h + EPS, $fn = 6);
+            }
         // drive: motor-can pocket + bracket bolts + hall-holder bolt
         drive_platform_cuts();
-        // lightening ring in the free band r 91..109 (inserts sit at r 52/77 and r 121/127)
-        if (lighten) lighten_holes(100, 9, 16, z0, plat_t, phase = 11.25);
+        // head lift: rod sockets, coupler passage, bracket bolts
+        if (lift) lift_platform_cuts();
+        // lightening ring in the free band r 91..109 (nuts sit at r 52/77 and r 121/127);
+        // holes near the lift screw/bracket are skipped
+        if (lighten) for (i = [0:15]) let(a = 11.25 + i * 22.5, c = [100 * cos(a), 100 * sin(a)])
+            if (!lift || norm(c - lift_screw_pos()) > 36)
+                translate([c.x, c.y, z0 - EPS]) cylinder(r = 9, h = plat_t + 2*EPS);
     }
+    if (lift) difference() { lift_platform_adds(); lift_platform_cuts(); }
 }
 
 // ====================== 4) CENTRAL COLUMN (Zentralsäule, FIXED) ======================

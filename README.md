@@ -97,15 +97,17 @@ microscope (Raspberry Pi 5 + Hailo-8 NPU + HQ Camera, OpenFlexure stack).
     - [x] TMC2209 stepstick (bought for the rail axis; turntable drive still open)
     - [ ] Arduino Nano (DIY Sangaboard) for the Z motor
     - [ ] Turntable drive parts: closed GT2 6 mm belt 572 mm, 6×3 mm magnet, A3144 hall sensor (motor: spare 28BYJ-48)
+    - [x] 2× LM8UU linear bearings (8×15×24) for the head lift
+    - [ ] Head lift parts: 2× Ø8 h6 hardened shaft ≥56 mm, M5 threaded rod ~45 mm + M5 nut, flexible coupler 5×5 mm (Ø19×25) (motor: third 28BYJ-48)
 - [ ] **3D Printing**
     - [x] Verify objective type (160 mm finite conjugate) and parfocal distance (see OPTICS_MODULE.md)
     - [x] Clone OpenFlexure repo (`hq_camera` branch) and set `CAMERA = "picamera_hq"` + tube lens params
     - [x] Generate custom optics module STLs with OpenSCAD (125mm and 150mm variants)
     - [x] Print optics module (`optics_hq_125_rms_threaded`, PETG) and electronics drawer
     - [x] Z-only main body (XY stage, enclosure and objective ring removed) — STL generated
-    - [x] Befestigungsebene adapter (platform ↔ Z-motor screws) — test print fits; now printed in one piece with the platform, M3 into captive nuts in the body's motor lugs (2026-12-15)
+    - [x] Befestigungsebene adapter (platform ↔ Z-motor screws) — test print fits; M3 into captive nuts in the body's motor lugs (2026-12-15). Since the head lift it rides on the lift carriage (`turntable_lift_carriage_mesoscope`)
     - [x] Turntable carousel parts (base, hub, platform, column, ring, drawer housing) — STLs generated (2026-12-15: no stand, axis behind the camera)
-    - [ ] Print + test-fit body, drawer housing, platform with integrated adapter
+    - [ ] Print + test-fit body, drawer housing, platform, lift carriage + bracket
     - [ ] Print carousel parts
     - [ ] Assemble optics module with tube lens and IMX477
 - [ ] **Assembly & Calibration**
@@ -186,18 +188,21 @@ the comparison against OpenFlexure reference builds) lives in
 | `optics_hq_150_rms_threaded` | Same for the 150 mm tube lens | ~0.5 EUR | STL (alternative) |
 | `turntable_drawer_housing_mesoscope` | Housing for the electronics drawer, behind the central column (replaces the stand on the turntable) | — | STL |
 | `electronics_drawer_mesoscope` | Drawer for Pi 5 + AI HAT+ + Sangaboard | ~0.7 EUR | Printed |
-| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter (Aufhängung on the Z-motor screws); on the turntable it is printed **as part of** `turntable_platform_mesoscope` — the separate part is for bench use | — | Test print fits |
+| `turntable_mount_plate_mesoscope` | Befestigungsebene adapter (Aufhängung on the Z-motor screws); on the turntable it is part of the **lift carriage** — the separate part is for bench use | — | Test print fits |
 | `condenser`, `condenser_lid` | Stock OpenFlexure condenser in the body's illumination dovetail | — | STL |
 | `gear_rad1`, `gear_rad2` | Z-motor gear pair | — | STL |
 | `turntable_{base,hub,platform,column,ring}_mesoscope` | Carousel: base, rotating hub + platform, central column, raised reactor ring | — | STL |
 | `turntable_drive_{ring,bracket,pulley,hall}_mesoscope` | Drive: fixed GT2 ring, 28BYJ-48 bracket, printed 16 T pinion, hall-sensor holder | — | STL |
+| `turntable_lift_carriage_mesoscope` | Head lift carriage: Aufhängung + beam + 2 LM8UU housings + captive M5 nut | — | STL |
+| `turntable_lift_bracket_mesoscope` | Head lift: 28BYJ-48 bracket under the platform (shaft up) | — | STL |
 
 ### Fasteners & Consumables
 | Component | Description | Est. Price | Status |
 |-----------|-------------|-----------|--------|
 | 2× M3×12 + 2× M3 nut | Z motor + Aufhängung → body (captive nuts in the motor lugs, as current OpenFlexure master) | — | Pending |
-| 10× M3 heat-set insert (short) + M3 screws | Drawer housing → platform (4), drive ring → base (6) | ~3 EUR | Pending |
-| M3×25 hex + brass nut + Viton O-ring | Z actuator (OpenFlexure standard) | ~3 EUR | Pending |
+| 15× M3 nut + M3 screws | Captive nuts in printed hex pockets — **no heat-set inserts** (OpenFlexure style): drawer housing → platform 4× M3×10, drive ring → base 6× M3×12 countersunk, hall holder 1× M3×12, lift motor bracket 4× M3×12 | ~2 EUR | Pending |
+| 2× Ø8 h6 shaft ≥56 mm, 2× LM8UU, M5 rod ~45 mm + M5 nut, coupler 5×5 mm | Head lift guides + lead screw | ~15 EUR | Pending |
+| M3×25 hex + brass nut + Viton O-ring | Z actuator (OpenFlexure standard; O-ring from Simply Bearings) | ~3 EUR | Pending |
 | M4 bolts + M3 set screws | Carousel bolt circles and radial locks | ~5 EUR | Pending |
 
 > **Estimated total (microscope as built, objective owned):** ≈ 306 EUR — breakdown in
@@ -461,6 +466,7 @@ HQ Camera (IMX477) ──CSI──▶ picamera2 / OpenFlexure server ──▶ c
 |----------|-------|
 | [BerryBase](https://www.berrybase.de/) | Raspberry Pi 5, AI HAT+ (Hailo-8), HQ Camera (IMX477), DS3231 RTC, GPIO stacking header, microSD, USB-C PSU |
 | [Taulab](https://taulab.eu/3-openflexure) | 28BYJ-48 stepper motors + ULN2003 boards, achromatic tube lenses f = 125 / 150 mm (06/2026) |
+| [Simply Bearings](https://simplybearings.co.uk/) | Viton O-rings (Z actuator) |
 | Own stock | ZEISS Plan-Neofluar 10×/0.30 objective |
 
 ## License

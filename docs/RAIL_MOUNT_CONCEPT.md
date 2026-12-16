@@ -132,7 +132,8 @@ instead:
 - **horizontal (world X):** the rail drive itself — Tr8×2 gives
   0.01 mm/microstep, precise enough for fine framing, not just station hops;
 - **vertical (world Z):** open — baseline is a one-time manual height
-  adjustment; a motorized lift stage is a documented expansion option (§7.1a).
+  adjustment; a motorized lift stage is a documented expansion option (§7.1a);
+  on the turntable it is built as the head lift (§9.9).
 
 > TODO (fresh session): verify against the upstream OpenFlexure CAD which
 > flexure axes move the stage platform vs. the optics module, to confirm this
@@ -709,7 +710,7 @@ axis** and cut through the fixed central column (r 22) over its whole height
 
 - **No stand on the turntable.** The Befestigungsebene adapter bolts **straight
   onto the rotating platform** (Bodenplatte underside = platform top, z 48) with
-  4× M3 into **heat-set inserts** in the platform (now 8 mm thick). The whole
+  4× M3 into **heat-set inserts** in the platform (now 8 mm thick; *captive nuts since §9.8*). The whole
   head drops 80 mm: `oa_z` 229.8 → **149.8**, ring board 290.9 → **210.9**,
   column top 308.9 → **228.9**. Body/motor stay above the adapter (lowest point
   z ≈ 63–69 vs. Bodenplatte top 56). The upright stand stays only for the
@@ -719,7 +720,7 @@ axis** and cut through the fixed central column (r 22) over its whole height
   the unchanged drawer is an L (floor + port wall + front panel); the housing adds
   floor, far wall, back wall and roof, slides the drawer out tangentially (+X),
   ports facing outward, and also locks the drawer's lug. On the −radial side it
-  **replaces the counterweight** (`cw_enable = false`). 4× M3 into platform inserts.
+  **replaces the counterweight** (`cw_enable = false`). 4× M3 into platform inserts (*captive nuts since §9.8*).
   Plan a 300–500 mm HQ camera ribbon from the camera around the column.
 - **Yaw axis behind the camera: `pivot_y = −32 → −75`.** The full-system check
   found the **optics module** reaching 22.3 mm and the **HQ camera** (+ ribbon,
@@ -747,7 +748,7 @@ height vs. chips from r 150, housing top z 114.5 below the chips (z 129.8–169.
 
 `turntable_drive_mesoscope.scad` (`build_carousel.sh drive`). A **fixed GT2
 ring (250 T, Ø159)** stands on the base around the hub (riser outside the hub's
-thrust disc, 6× M3 from below into heat-set inserts). A **28BYJ-48 hangs under
+thrust disc, 6× M3 from below into heat-set inserts, *captive nuts since §9.8*). A **28BYJ-48 hangs under
 the rotating platform** at r ≈ 132 in a bracket (radial slots = belt tension,
 can rises into a platform pocket) with a **printed 16 T pinion** on its D-shaft;
 a **closed GT2 6 mm loop (572 mm)** runs from the pinion around the fixed ring,
@@ -798,6 +799,57 @@ r 8 because it is cut from the whole body); cross-sections match the reference.
 Also restored: the Z cable-housing pockets (`z_cable_housing_cutout`). The
 Aufhängung goes back to **M3** (Ø3.4, Ø6.4 × 3 counterbore): **M3×12 + nut**,
 shared by motor tab and adapter.
+
+### 9.8 Captive M3 nuts instead of heat-set inserts (2026-12-16)
+
+Decided with the user: the build keeps **one fastening technique**, the one
+OpenFlexure itself uses: M3 screws into **captive nuts in printed hex pockets**.
+No heat-set inserts, so no soldering iron. Nuts can be taken out again, and a
+nut pocket only holds less than an insert, which is enough here (nothing is
+screwed often or loaded hard). Pockets: M3 nut AF 5.5 + 0.3 (hex circumradius
+5.8/√3), 2.7 high.
+
+| Joint | Pocket | Screw |
+|---|---|---|
+| Drawer housing → platform (4) | hex from the platform **underside**, 3.4 deep (the screw pulls the nut up) | M3×10 |
+| Drive ring → base (6) | hex from the **top** of the ring's foot flange (`foot_t` 4 → 5, nut z 1.6–4.0) | M3×12 countersunk from below |
+| Hall holder → platform (1) | **side-entry** hex slot, opening to the outer face | M3×12 |
+| Lift motor bracket → platform (4) | **side-entry** hex slots in the flanges, opening ±Y (nut z 34–36.7) | M3×12 |
+
+The drive motor bracket already used loose nuts under its slotted flange, and the
+28BYJ tabs still self-tap M3 into the plates (as upstream).
+
+### 9.9 Head lift (Hubschlitten) — the vertical scan axis (2026-12-15/16)
+
+Replaces the deferred lift stage of §7.1a for the turntable. One frame at the
+chip is only ~1 mm tall and the culture window is Ø5 mm, so the head must move
+**±4 mm vertically** (world Z); horizontal tiling is the turntable rotation.
+
+- **Carriage** (`turntable_mount_plate_mesoscope.scad`, part `carriage`,
+  `build_mount_plate.sh carriage` — needs the upstream libs): the Aufhängung on
+  the Z-motor screws + a cross-beam (z 53–61 at mid travel) + two **LM8UU**
+  housings (Ø15.2 press fit, 8×15×24) + a tongue with a captive **M5 nut**.
+  The whole head (body, optics, camera, condenser, ~0.4–0.5 kg) rides on it.
+  With the lift, the adapter is **no longer printed into the platform**.
+- **Guides:** two hardened **Ø8 h6 shafts**, ≥56 mm, at (±52, 116), pressed
+  into Ø7.9 sockets in bosses on the platform (z 40–96).
+- **Drive:** a third **28BYJ-48** on the Sangaboard's free channel, hung under
+  the platform **shaft up** at (48, 100) in its own bracket
+  (`turntable_lift_mesoscope.scad`, `build_carousel.sh lift`; 4× M3×12 into
+  captive nuts, §9.8), a **5→5 mm flexible coupler** (Ø19×25, through a Ø22
+  platform hole) and an **M5 threaded rod** (~45 mm) into the carriage nut.
+  The screw sits beside the body (x > 44), not in the middle, because the Z
+  motor can occupies the centre and moves with the head.
+- **Numbers:** M5 pitch 0.8 mm → 0.2 µm per half-step, ~0.2 mm/s, ~50–80 N push;
+  self-locking, and gravity preloads the nut (no anti-backlash spring). At mid
+  travel the optical axis stays at `oa_z` = 149.78 (cascade unchanged).
+- **Why not T8:** its flange nut (Ø22) does not fit beside the body and lead 8
+  is not self-locking — the head would sink when the motor is unpowered.
+- **Checked on the STLs** at dz −4/−2/0/+2/+4: carriage free of platform,
+  bosses, rods and screw; body, illumination and Z motor free of the lift parts;
+  the carriage only touches the motor lugs (its contact face).
+
+Open: homing (software stall against the end vs. hall sensor / microswitch).
 
 ### 9.2 Microscope↔carrier interface relocated to the Z-motor face (M3)
 
@@ -866,6 +918,8 @@ microscope whether the carrier is the linear carriage (§4) or the turntable hub
       column is the counterweight; lever grows at `pivot_y = −75`).
 - [x] Rotary drive (§9.5): orbiting GT2 belt, 28BYJ-48, fixed 250 T ring + 16 T pinion.
 - [ ] Print + test the drive: belt tension, torque reserve (grease the thrust face), hall homing.
+- [x] Head lift (§9.9): carriage on 2× Ø8 shafts + LM8UU, 28BYJ-48 + M5 lead screw.
+- [ ] Print + test the lift: LM8UU press fit, straightness over ±4 mm, step size, homing choice.
 - [ ] Cabling across the rotating joint: slip ring vs. twist-limited service loop
       with return-to-home (bore `hub_bore_r = 28` around the fixed column). Scan
       arc is now full 360° (no station sacrificed).
